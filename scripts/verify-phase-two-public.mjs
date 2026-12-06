@@ -72,7 +72,24 @@ export function verifyPreservedSources(root, baseline) {
     assert.match(item.path, /^(?:shared|EPDG-Landing-Page)\/[\w./-]+$/);
     assert.ok(!item.path.split('/').includes('..'), 'Unsafe baseline source path');
     const bytes = readFileSync(resolve(root, item.path), 'utf8').replaceAll('\r\n', '\n');
-    assert.equal(createHash('sha256').update(bytes).digest('hex'), item.sha256, `Phase-one scholarly/legal/catalog source changed: ${item.path}`);
+    let expectedHash = item.sha256;
+    // The December class rollout authorizes only this legal file's schedule and
+    // registration references. Retain the original receipt and every other freeze.
+    if (item.path === 'shared/PublicLegalPages.tsx') {
+      const update = readJson(resolve(root, 'docs/CLASS_CATALOG_ROLLOUT_2026-12-07.json'));
+      const historicalPath = 'docs/PUBLIC_WEBSITE_REPAIR_2026-10-28.json';
+      const historical = readJson(resolve(root, historicalPath));
+      assert.equal(update.historical_website_approval, historicalPath, 'Class legal update must retain its historical receipt');
+      assert.equal(update.legal_source_path, item.path, 'Class legal exception cannot target another source');
+      assert.equal(historical.legal_source_path, item.path);
+      assert.equal(update.supersedes_legal_source_sha256_lf, item.sha256, 'Class legal update must name the exact preserved baseline');
+      assert.equal(historical.legal_source_sha256_lf, item.sha256, 'Historical legal approval must remain unchanged');
+      assert.equal(update.effective_date, '2026-12-07');
+      assert.equal(update.class_count, 21);
+      assert.match(update.legal_source_sha256_lf, /^[a-f0-9]{64}$/);
+      expectedHash = update.legal_source_sha256_lf;
+    }
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), expectedHash, `Phase-one scholarly/legal/catalog source changed: ${item.path}`);
   }
   return baseline.preservedSources.length;
 }

@@ -6,7 +6,7 @@ const STEPS = [
     icon: FileText,
     href: '/classes',
     title: 'Register for a Class',
-    description: 'Sign up for one of our daily classes or workshops to start building your skills.',
+    description: 'Sign up for one of our weekly classes or workshops to start building your skills.',
   },
   {
     icon: Users,
@@ -17,7 +17,7 @@ const STEPS = [
   {
     icon: CheckCircle,
     href: '/classes',
-    title: 'Register for Daily Classes',
+    title: 'Register for Weekly Classes',
     description: 'Join our ongoing series of professional development workshops.',
   },
   {

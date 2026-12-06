@@ -7,10 +7,10 @@ import { useFormModal } from "./FormModalContext";
 
 const FORM_FEE_WAIVER = intakeHref("https://forms.gle/fWm9gHownQeorkNn7");
 
-const legacySessions = [
-  { duration: "60 minutes", time: "10 AM Eastern", price: "Free" },
-  { duration: "90 minutes", time: "2 PM Eastern", price: "$10 USD or fee waiver" },
-  { duration: "2 hours", time: "7 PM Eastern", price: "$20 USD or fee waiver" },
+const classTiers = [
+  { duration: "60 minutes", time: "7 free classes", price: "Free" },
+  { duration: "90 minutes", time: "7 workshops", price: "$10 USD or fee waiver" },
+  { duration: "2 hours", time: "7 intensives", price: "$20 USD or fee waiver" },
 ];
 
 const featuresLeft = ["Curriculum", "Workbook", "Activities", "Hands-on help"];
@@ -26,19 +26,19 @@ const Check: React.FC = () => (
 const ClassHighlight: React.FC = () => {
   const { openForm } = useFormModal();
   const navigate = useNavigate();
-  const sessions = integratedPreview && !publicIntakeEnabled ? [{duration:"Free community education",time:"Free",price:"7 documented class descriptions"},{duration:"Low-cost workshops",time:"Price by inquiry",price:"6 listings; numeric prices not supplied"},{duration:"Low-cost intensives",time:"Price by inquiry",price:"6 listings; numeric prices not supplied"}] : legacySessions;
+  const sessions = classTiers;
 
   return (
     <section className="bg-[#FCF5E9] px-4 pt-10 pb-20 sm:pt-12 sm:pb-24">
       <div className="mx-auto max-w-278.5">
         <p className="mb-3 text-[#70551d] text-lg uppercase tracking-[0.28em] font-bold">
-          Daily Classes
+          Weekly Classes
         </p>
         <h2 className="mb-6 max-w-3xl font-bold text-[#0B2018] text-4xl sm:text-5xl tracking-tight heading">
-          {publicIntakeEnabled ? <>Daily classes, <span className="text-[#0B5C3B] italic">every day.</span></> : integratedPreview ? <>Explore the class curriculum, <span className="text-[#0B5C3B] italic">at your own pace.</span></> : <>21 weekly group classes, <span className="text-[#0B5C3B] italic">every week.</span></>}
+          {publicIntakeEnabled ? <>21 weekly classes, <span className="text-[#0B5C3B] italic">three per day.</span></> : integratedPreview ? <>Explore the class curriculum, <span className="text-[#0B5C3B] italic">at your own pace.</span></> : <>21 weekly group classes, <span className="text-[#0B5C3B] italic">every week.</span></>}
         </h2>
         <p className="mb-14 max-w-2xl text-[#4f4c42] text-base leading-relaxed">
-          {publicIntakeEnabled ? "Join a free 60-minute class at 10 AM Eastern, a 90-minute workshop at 2 PM for $10 USD or fee waiver, or a two-hour intensive at 7 PM for $20 USD or fee waiver. Register through the class Google Form." : integratedPreview ? "Explore 19 sourced class descriptions and two additional intern curriculum topics. Dates, capacity and registration are not confirmed. Free and low-cost class types are identified separately; optional career services have their own planning estimates." : "EPDG offers 21 weekly group classes designed for students, job seekers, workers, and lifelong learners. Each session includes curriculum, a quiz, a workbook, worksheets, activities, and guided hands-on support."}
+          {publicIntakeEnabled ? "Choose from seven free 60-minute classes, seven $10 90-minute workshops and seven $20 two-hour intensives. Times vary by weekday in Eastern Time. Find your class and register on Eventbrite. Paid classes have a fee-waiver request option." : integratedPreview ? "Explore 21 weekly class listings with their approved weekday schedules in Eastern Time. Registration links remain held in this review mode; optional career services have their own planning estimates." : "EPDG offers 21 weekly group classes designed for students, job seekers, workers, and lifelong learners. Each session includes curriculum, a quiz, a workbook, worksheets, activities, and guided hands-on support."}
         </p>
 
         <div className="gap-6 grid sm:grid-cols-3 mb-12">
@@ -67,7 +67,7 @@ const ClassHighlight: React.FC = () => {
             onClick={() => navigate("/classes")}
             className="bg-[#0B5C3B] hover:bg-[#094a30] px-8 py-3.5 rounded-full font-semibold text-white text-sm uppercase tracking-[0.16em] transition duration-200 cursor-pointer"
           >
-            {integratedPreview && !publicIntakeEnabled ? "Browse existing class topics" : "Register for daily classes"}
+            {integratedPreview && !publicIntakeEnabled ? "Browse existing class topics" : "Browse weekly classes"}
           </button>
           <button
             onClick={() => integratedPreview && !publicIntakeEnabled ? navigate("/services-pricing#access-options") : openForm(FORM_FEE_WAIVER, "Ask about a Fee Waiver", "Reduced cost & fee waiver options")}

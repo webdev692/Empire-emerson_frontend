@@ -32,7 +32,7 @@ export function PreviewBoundary({ children, entity }: { children: ReactNode; ent
   }}>{children}{held && <div className="is-hold-backdrop"><div role="alertdialog" aria-modal="true" aria-labelledby="intake-held-title" className="is-hold-dialog"><h2 id="intake-held-title">{publicIntakeEnabled ? "Choose a contact route" : "Live intake is held"}</h2><p>{intakeHoldMessage}</p><button ref={close} onClick={() => setHeld(false)}>Close</button></div></div>}</div>;
 }
 export function PreviewNotice() {
-  if (publicIntakeEnabled) return <aside className="is-preview-notice" aria-label="Site availability">Daily classes and internship applications · Registration opens in Google Forms · <a href={href('/classes')}>View the schedule</a> · <a href={href('/privacy')}>Privacy</a></aside>;
+  if (publicIntakeEnabled) return <aside className="is-preview-notice" aria-label="Site availability">21 weekly classes · Class registration opens in Eventbrite · Internship applications open in Google Forms · <a href={href('/classes')}>View the schedule</a> · <a href={href('/privacy')}>Privacy</a></aside>;
   if (publicRelease) return <aside className="is-preview-notice" aria-label="Site availability">Explore services, resources & learning · Service inquiries open an email draft · Registration and live intake are currently closed.</aside>;
   return <aside className="is-preview-notice" aria-label="Review preview">REVIEW PREVIEW · Existing intern designs + new learning tools · No live submissions. Registration disabled. Draft content and earlier service, schedule and pricing copy await approval.</aside>;
 }

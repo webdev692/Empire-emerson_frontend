@@ -1,4 +1,5 @@
 ﻿import React, { useState } from "react";
+import { intakeHref } from "../../../../shared/development-preview";
 import { ArrowDown, ArrowRight, Calendar, Clock } from "lucide-react";
 import { classes } from "../data/classData";
 import ClassSearch from "./ClassSearch";
@@ -12,7 +13,7 @@ const HOW_IT_WORKS = [
   {
     step: "02",
     title: "Register",
-    body: "Enter your name and email. Free classes are always free. Paid workshops run $10-$25 and intensives run $25-$50. Fee waivers are available - no one is turned away.",
+    body: "Use the selected class’s Eventbrite link to register. Seven weekly classes are free, workshops are $10 USD and intensives are $20 USD. Fee-waiver requests require review and do not confirm a paid ticket.",
   },
   {
     step: "03",
@@ -91,7 +92,7 @@ const ClassCatalog: React.FC = () => {
               <div className="pl-4 border-[#4B1E91] border-l-2">
                 <div className="flex justify-between items-center mb-2">
                   <span className="bg-[#4B1E91] px-2 py-0.5 font-mono text-white text-xs uppercase">Paid Workshops</span>
-                  <span className="font-heading font-bold text-white text-sm">$10—$25</span>
+                  <span className="font-heading font-bold text-white text-sm">$10 USD</span>
                 </div>
                 <h3 className="mb-1 font-heading font-bold text-white text-base">Workshop Access</h3>
                 <p className="font-body text-white/60 text-sm leading-relaxed">
@@ -101,7 +102,7 @@ const ClassCatalog: React.FC = () => {
               <div className="pl-4 border-white/20 border-l-2">
                 <div className="flex justify-between items-center mb-2">
                   <span className="bg-white/10 px-2 py-0.5 border border-white/20 font-mono text-white/80 text-xs uppercase">Paid Intensives</span>
-                  <span className="font-heading font-bold text-white text-sm">$25—$50</span>
+                  <span className="font-heading font-bold text-white text-sm">$20 USD</span>
                 </div>
                 <h3 className="mb-1 font-heading font-bold text-white text-base">Intensive Workshop</h3>
                 <p className="font-body text-white/60 text-sm leading-relaxed">
@@ -111,7 +112,7 @@ const ClassCatalog: React.FC = () => {
             </div>
             <div className="mt-8 pt-6 border-[#C9A84C]/20 border-t text-center">
               <p className="mx-auto max-w-3xl font-mono text-[#C9A84C]/50 text-xs italic">
-                "Fee waivers are available for all paid classes. No one is turned away for financial reasons — register and we'll work it out."
+                Fee-waiver requests are available for paid classes, subject to review. A request does not confirm a ticket.
               </p>
             </div>
           </div>
@@ -168,21 +169,10 @@ const ClassCatalog: React.FC = () => {
               </div>
 
               <div className="lg:text-right shrink-0">
-                <p className="mb-3 font-body text-white/40 text-xs">
-                  {featuredClass.spotsTotal - featuredClass.spotsTaken} of {featuredClass.spotsTotal} spots remaining
-                </p>
-                <div className="bg-white/10 mb-4 rounded-full lg:w-48 h-1 overflow-hidden">
-                  <div
-                    className="bg-[#C9A84C] rounded-full h-full"
-                    style={{ width: `${Math.round((featuredClass.spotsTaken / featuredClass.spotsTotal) * 100)}%` }}
-                  />
-                </div>
-                <button
-                  onClick={() => scrollToCatalog("ongoing")}
-                  className="inline-flex items-center gap-2 bg-[#C9A84C] hover:bg-[#b8933e] px-8 py-3.5 font-mono font-bold text-[#0A1128] text-xs uppercase tracking-wider transition-colors duration-200"
-                >
-                  Register for This Class <ArrowRight className="inline ml-1" size={16} />
-                </button>
+                <a href={intakeHref(featuredClass.registrationUrl)} target="_blank" rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 bg-[#C9A84C] hover:bg-[#b8933e] px-8 py-3.5 font-mono font-bold text-[#0A1128] text-xs uppercase tracking-wider transition-colors duration-200">
+                  Register on Eventbrite <ArrowRight className="inline ml-1" size={16} />
+                </a>
               </div>
             </div>
           </div>

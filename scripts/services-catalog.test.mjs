@@ -74,7 +74,10 @@ test('rendered company catalogs isolate ownership, expose estimates and preserve
    assert.equal(serviceInquiryHref(entity,'unknown'), '#intake-held');
    const parsed=new URL(url);assert.equal(parsed.pathname,'admin@theemersonempire.info');assert.match(parsed.searchParams.get('subject'),new RegExp(`^\\[${entity}\\]`));
   }
-  const html=renderToStaticMarkup(createElement(Classes,{entity:'EPDG'}));assert.equal((html.match(/class="cp-card"/g)||[]).length,19);assert.match(html,/Amount not confirmed/);assert.doesNotMatch(html,/\$10|\$20|spots remaining|Register now/i);
+  const html=renderToStaticMarkup(createElement(Classes,{entity:'EPDG'}));
+  for(let id=1;id<=21;id++) assert.ok(html.includes(`id="class-${String(id).padStart(2,'0')}"`));
+  assert.match(html,/21/);assert.match(html,/Eastern Time| ET/);assert.doesNotMatch(html,/spots remaining|19 class descriptions|Two additional intern curriculum topics/i);
+  assert.doesNotMatch(html,/<a[^>]+href="https:\/\/www\.eventbrite\.com/i,'review mode keeps live registration held');
  }finally{await server.close();}
 });
 test('compiled local cross-company navigation stays local while hosted links use the configured companies',async()=>{

@@ -21,7 +21,7 @@ const NAV_LINKS = [
     dropdown: [
       { label: 'Class descriptions',  href: '/classes'  },
       { label: integratedPreview ? 'Class availability' : 'Register Today',  href: '/classes#daily-class-schedule'   },
-      { label: 'Free daily class',   href: '/classes#class-01'   },
+      { label: 'Free weekly classes',   href: '/classes#class-catalog'   },
     ]
   },
   {

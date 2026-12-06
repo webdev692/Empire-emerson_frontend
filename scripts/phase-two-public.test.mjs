@@ -84,6 +84,37 @@ test('a changed scholarly or legal source fails even when its record count stays
   assert.throws(() => verifyPreservedSources(temporaryRoot, fixture), /source changed/);
 });
 
+test('the class rollout replaces only the exact legal source hash and preserves its historical approval', t => {
+  const temporaryRoot = mkdtempSync(resolve(tmpdir(), 'emerson-class-legal-'));
+  assert.ok(temporaryRoot.startsWith(resolve(tmpdir()) + sep));
+  t.after(() => rmSync(temporaryRoot, { recursive: true, force: true }));
+  mkdirSync(resolve(temporaryRoot, 'shared'));
+  mkdirSync(resolve(temporaryRoot, 'docs'));
+  const sourcePath = 'shared/PublicLegalPages.tsx';
+  const updatePath = 'docs/CLASS_CATALOG_ROLLOUT_2026-12-07.json';
+  const receiptPath = 'docs/PUBLIC_WEBSITE_REPAIR_2026-10-28.json';
+  const source = readFileSync(resolve(root, sourcePath), 'utf8');
+  const update = JSON.parse(readFileSync(resolve(root, updatePath), 'utf8'));
+  const historical = readFileSync(resolve(root, receiptPath), 'utf8');
+  const fixture = { preservedSources: baseline.preservedSources.filter(item => item.path === sourcePath) };
+  writeFileSync(resolve(temporaryRoot, sourcePath), source);
+  writeFileSync(resolve(temporaryRoot, receiptPath), historical);
+  writeFileSync(resolve(temporaryRoot, updatePath), JSON.stringify(update));
+  assert.equal(verifyPreservedSources(temporaryRoot, fixture), 1);
+  writeFileSync(resolve(temporaryRoot, sourcePath), source.replace('general education', 'individual legal advice'));
+  assert.throws(() => verifyPreservedSources(temporaryRoot, fixture), /source changed/);
+  writeFileSync(resolve(temporaryRoot, sourcePath), source);
+  for (const changed of [
+    { ...update, legal_source_path: 'shared/catalog.public.json' },
+    { ...update, supersedes_legal_source_sha256_lf: '0'.repeat(64) },
+    { ...update, historical_website_approval: 'docs/replacement.json' },
+  ]) {
+    writeFileSync(resolve(temporaryRoot, updatePath), JSON.stringify(changed));
+    assert.throws(() => verifyPreservedSources(temporaryRoot, fixture));
+  }
+  assert.equal(readFileSync(resolve(temporaryRoot, receiptPath), 'utf8'), historical);
+});
+
 function routeFixture(entity = 'TEE') {
   const before = baseline.sites[entity];
   const routes = [...before.paths, ...leadershipPaths].map(path => ({ path }));

@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { createHash } from 'node:crypto';
+import { generateClassSchedule } from './generate-weekly-class-schedule.mjs';
 
 const classDataUrl = new URL(
   "../shared/class-catalog.ts",
@@ -56,36 +58,33 @@ test("both public class experiences use the same reviewed catalog", () => {
   }
 });
 
-test("the three daily class tiers retain their exact time, price, and duration", () => {
-  const expectedTierFragments = [
-    [
-      "free",
-      "time: '10:00 AM EDT'",
-      "durationMinutes: 60",
-      "price: 0",
-    ],
-    [
-      "workshop",
-      "time: '2:00 PM EDT'",
-      "durationMinutes: 90",
-      "price: 10",
-    ],
-    [
-      "intensive",
-      "time: '7:00 PM EDT'",
-      "durationMinutes: 120",
-      "price: 20",
-    ],
-  ];
-
-  for (const [tier, time, duration, price] of expectedTierFragments) {
-    const start = classData.indexOf(`  ${tier}: {`);
-    const end = classData.indexOf("\n  },", start);
-    assert.notEqual(start, -1, `${tier} tier must exist`);
-    const block = classData.slice(start, end);
-    assert.ok(block.includes(time), `${tier} time changed`);
-    assert.ok(block.includes(duration), `${tier} duration changed`);
-    assert.ok(block.includes(price), `${tier} price changed`);
+test('all 21 generated title/day/time/price/duration/URL records exactly match the approved CSV', async () => {
+  const csv = await readFile(new URL('../shared/weekly-class-catalog.v1.csv', import.meta.url));
+  assert.equal(createHash('sha256').update(csv.toString('utf8').replaceAll('\r\n', '\n')).digest('hex'), 'b9f1ca2624ec44e9817dbf17145b6c03c2d53cf91cda65ce7220839f94a4fe55', 'The founder-supplied v1 catalog must remain unchanged apart from checkout line endings');
+  const data = JSON.parse(await readFile(new URL('../shared/weekly-class-schedule.v1.json', import.meta.url), 'utf8'));
+  assert.deepEqual(data, generateClassSchedule(csv.toString('utf8')));
+  const entries = data.classes;
+  assert.equal(entries.length, 21);
+  for (const field of ['classId', 'title', 'eventbriteId', 'eventbriteUrl']) assert.equal(new Set(entries.map(item => item[field])).size, 21, field);
+  for (const [price, minutes] of [[0, 60], [10, 90], [20, 120]]) {
+    const tier = entries.filter(item => item.priceUsd === price);
+    assert.equal(tier.length, 7);
+    assert.ok(tier.every(item => item.durationMinutes === minutes));
+  }
+  for (const [dayIndex, weekday] of ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'].entries()) {
+    const day = entries.filter(item => item.weekday === weekday);
+    assert.equal(day.length, 3);
+    const hours = dayIndex === 0 ? [['09:00','10:00'],['10:00','11:30'],['12:00','14:00']] : dayIndex < 5 ? [['06:00','07:00'],['07:00','08:30'],['09:00','11:00']] : [['15:00','16:00'],['16:00','17:30'],['18:00','20:00']];
+    assert.deepEqual(day.map(item => [item.startLocal, item.endLocal]), hours);
+    assert.deepEqual(day.map(item => item.priceUsd), [0, 10, 20]);
+  }
+  for (const item of entries) {
+    const minutes = value => Number(value.slice(0, 2)) * 60 + Number(value.slice(3));
+    assert.equal(minutes(item.endLocal) - minutes(item.startLocal), item.durationMinutes);
+    assert.equal(item.timezone, 'America/New_York');
+    assert.equal(item.effectiveDate, '2026-12-07');
+    assert.equal(item.currency, 'USD');
+    assert.ok(item.eventbriteUrl.endsWith(`-tickets-${item.eventbriteId}`));
   }
 });
 

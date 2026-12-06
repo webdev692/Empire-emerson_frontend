@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "verifiedOn": "2026-12-06",
+  "classes": [
+    {
+      "id": "class-20",
+      "sourceUrl": "https://www.eventbrite.com/e/leadership-and-communication-for-emerging-professionals-tickets-1990259027327",
+      "description": "A practical online workshop that helps emerging professionals strengthen communication, accountability, teamwork, and leadership habits.",
+      "audience": "Interns, team leads, students, emerging professionals, and early-career workers.",
+      "learningOutcomes": "Learn how to contribute to teams, show initiative, support group projects, and practice early leadership skills.",
+      "disclaimer": "This class is provided for general educational purposes only. It does not guarantee employment, interviews, career placement, income, or professional outcomes. Attendees seeking individualized support may request a separate consultation where appropriate.",
+      "format": "Online via Google Meet",
+      "topic": "Leadership and communication"
+    },
+    {
+      "id": "class-21",
+      "sourceUrl": "https://www.eventbrite.com/e/professional-development-portfolio-lab-tickets-1990263666202",
+      "description": "A practical online intensive that helps attendees begin organizing a professional portfolio that reflects their skills, projects and more.",
+      "audience": "Students, interns, job seekers, professionals, and anyone planning long-term development.",
+      "learningOutcomes": "Create a professional development plan with goals, skills, next steps, and accountability habits.",
+      "disclaimer": "This class is provided for general educational purposes only. It does not guarantee employment, interviews, career placement, income, or professional outcomes. Attendees seeking individualized support may request a separate consultation where appropriate.",
+      "format": "Online via Google Meet",
+      "topic": "Professional development portfolio"
+    }
+  ]
+}

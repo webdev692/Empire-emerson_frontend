@@ -8,7 +8,7 @@ const FORMS = [
     href: '/contact',
   },
   {
-    title: 'Register for Daily Classes',
+    title: 'Register for Weekly Classes',
     description: 'Career readiness, professional development, and workforce training.',
     href: '/classes',
   },
