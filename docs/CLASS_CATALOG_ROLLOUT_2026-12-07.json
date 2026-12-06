@@ -26,5 +26,18 @@
   "production_gate": "Required website checks pass and advertised registration destinations agree with the schedule. A preview does not establish production release or external Eventbrite/Form edits.",
   "portal_activation_authorized": false,
   "crm_changes_authorized": false,
-  "media_studio_changes_authorized": false
+  "media_studio_changes_authorized": false,
+  "registration_reconciliation": {
+    "authorized_on": "2026-12-06",
+    "authorization": "User instructed: the eventbrite should be updated now please fix the google form and then publish.",
+    "verified_at": "2026-12-06T23:53:31Z",
+    "eventbrite_classes_verified": 21,
+    "upcoming_occurrence_starts_verified": 84,
+    "eventbrite_verification": "Settled public titles and full weekly time ranges; four selectable upcoming starts per class; first ticket base admission. Public pickers expose starts, not occurrence ends.",
+    "supplemental_form_url": "https://docs.google.com/forms/d/e/1FAIpQLSfOGM0MZ05Em3O502rC9HxvK5qzW06ATQMcMX2Fgcn9xBpncQ/viewform",
+    "supplemental_form_choices_updated": 21,
+    "supplemental_form_public_readback": "All 21 active choices match the approved schedule; effective date and America/New_York description publicly verified after saving. Archived historical questions and response routing preserved.",
+    "remaining_schedule_mismatches": [],
+    "website_publication": "Authorized after required exact-source checks; deployment receipts must separately establish production publication."
+  }
 }
