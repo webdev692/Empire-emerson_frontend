@@ -12,29 +12,29 @@ import {
 import { classes } from "../data/classData";
 import ClassSearch from "./ClassSearch";
 
-const REGISTRATION_URL = intakeHref("https://docs.google.com/forms/d/e/1FAIpQLSfOGM0MZ05Em3O502rC9HxvK5qzW06ATQMcMX2Fgcn9xBpncQ/viewform");
+const REGISTRATION_URL = "#class-catalog";
 const FEE_WAIVER_URL = intakeHref("https://forms.gle/fWm9gHownQeorkNn7");
 
 const CLASS_TIERS = [
   {
-    title: "Free Morning Classes",
-    time: "10:00 AM EDT",
+    title: "Free Weekly Classes",
+    time: "Times vary by weekday",
     price: "Free",
     duration: "60 minutes",
     description: "Open-access classes designed to introduce practical foundations in career readiness, finance, tax readiness, entrepreneurship, digital presence, and weekly planning.",
     icon: FaLaptopHouse,
   },
   {
-    title: "Afternoon Workshops",
-    time: "2:00 PM EDT",
+    title: "Weekly Workshops",
+    time: "Times vary by weekday",
     price: "$10",
     duration: "90 minutes",
     description: "Hands-on sessions with guided practice, examples, and structured support. Fee waivers are available for participants who need assistance.",
     icon: FaHandsHelping,
   },
   {
-    title: "Evening Intensives",
-    time: "7:00 PM EDT",
+    title: "Weekly Intensives",
+    time: "Times vary by weekday",
     price: "$20",
     duration: "2 hours",
     description: "Deeper working sessions for participants who want more time, more structure, and implementation-focused learning. Fee waivers are available.",
@@ -51,11 +51,11 @@ const HOW_IT_WORKS = [
   {
     step: "02",
     title: "Register or Request Support",
-    body: "Use the registration form for any class. Paid workshops are $10 and paid intensives are $20. The fee waiver form is available and does not ask for sensitive documents.",
+    body: "Use each class’s Eventbrite link to register. Paid workshops are $10 USD and paid intensives are $20 USD. Fee-waiver requests are reviewed separately and do not confirm a paid ticket.",
   },
   {
     step: "03",
-    title: "Join Online in EDT",
+    title: "Join Online in Eastern Time",
     body: "All sessions are held online. Participants receive class details and next steps after registration.",
   },
 ];
@@ -91,7 +91,7 @@ const ClassCatalog: React.FC = () => {
             <div className="mt-8 grid gap-3 sm:grid-cols-3">
               <div className="rounded-3xl border border-white/10 bg-white/5 p-4">
                 <p className="font-heading text-3xl font-black text-[#C9A84C]">{freeCount}</p>
-                <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-white/55">Free 10 AM Classes</p>
+                <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-white/55">Seven Free Weekly Classes</p>
               </div>
               <div className="rounded-3xl border border-white/10 bg-white/5 p-4">
                 <p className="font-heading text-3xl font-black text-[#C9A84C]">{workshopCount}</p>
@@ -110,7 +110,7 @@ const ClassCatalog: React.FC = () => {
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-2 rounded-full bg-[#C9A84C] px-7 py-4 font-mono text-xs font-bold uppercase tracking-[0.16em] text-[#1C1336] transition-colors hover:bg-[#b8933e]"
               >
-                Register for Weekly Classes <FaExternalLinkAlt size={11} />
+                Choose a Weekly Class <FaArrowDown size={11} />
               </a>
               <a
                 href={FEE_WAIVER_URL}
@@ -199,7 +199,7 @@ const ClassCatalog: React.FC = () => {
             <div className="rounded-3xl border border-white/10 bg-white/5 p-5">
               <FaClock className="mb-3 text-[#C9A84C]" />
               <p className="font-heading text-xl font-bold">Three time blocks</p>
-              <p className="mt-2 text-sm leading-6 text-white/60">10 AM, 2 PM, and 7 PM EDT every day.</p>
+              <p className="mt-2 text-sm leading-6 text-white/60">Three classes per day. Check each weekday’s Eastern Time schedule.</p>
             </div>
             <div className="rounded-3xl border border-white/10 bg-white/5 p-5">
               <FaDollarSign className="mb-3 text-[#C9A84C]" />

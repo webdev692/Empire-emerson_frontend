@@ -1,4 +1,5 @@
 import { intakeHref } from '../../../../shared/development-preview';
+import { formatNextClassDate, buildClassCalendarLink } from '../../../../shared/class-sessions';
 import React, { useMemo, useState } from "react";
 import {
   FaArrowRight,
@@ -13,7 +14,6 @@ import {
 } from "react-icons/fa";
 import type { ClassItem } from "../data/classData";
 
-const REGISTRATION_URL = intakeHref("https://docs.google.com/forms/d/e/1FAIpQLSfOGM0MZ05Em3O502rC9HxvK5qzW06ATQMcMX2Fgcn9xBpncQ/viewform");
 const FEE_WAIVER_URL = intakeHref("https://forms.gle/fWm9gHownQeorkNn7");
 
 const DAY_ORDER = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
@@ -22,14 +22,9 @@ const DAY_INDEX = DAY_ORDER.reduce<Record<string, number>>((acc, day, index) => 
   return acc;
 }, {});
 
-const MONTH_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
-function priceLabel(price: number) {
-  return price === 0 ? "Free" : `$${price}`;
-}
 
 function tierLabel(item: ClassItem) {
-  if (item.price === 0) return "Free 10 AM Class";
+  if (item.price === 0) return "Free Weekly Class";
   if (item.price === 10) return "$10 Workshop";
   return "$20 Intensive";
 }
@@ -44,50 +39,6 @@ function tierDescription(item: ClassItem) {
   if (item.price === 0) return "Open access, no cost to attend.";
   if (item.price === 10) return "Fee waiver available for participants who need assistance.";
   return "Deep-dive session with fee waiver access available.";
-}
-
-function getNextDate(dayName: string) {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const todayIndex = today.getDay() === 0 ? 6 : today.getDay() - 1;
-  const targetIndex = DAY_INDEX[dayName] ?? 0;
-  const diff = (targetIndex - todayIndex + 7) % 7;
-  const next = new Date(today);
-  next.setDate(today.getDate() + diff);
-  return next;
-}
-
-function formatNextDate(dayName: string) {
-  const date = getNextDate(dayName);
-  return `${MONTH_SHORT[date.getMonth()]} ${date.getDate()}`;
-}
-
-function parseStartHour(time: string) {
-  if (time.startsWith("10:")) return 10;
-  if (time.startsWith("2:")) return 14;
-  if (time.startsWith("7:")) return 19;
-  return 10;
-}
-
-function toCalendarTimestamp(date: Date, hour: number) {
-  return `${date.getFullYear()}${String(date.getMonth() + 1).padStart(2, "0")}${String(date.getDate()).padStart(2, "0")}T${String(hour).padStart(2, "0")}0000`;
-}
-
-function buildCalendarLink(item: ClassItem) {
-  const date = getNextDate(item.day);
-  const startHour = parseStartHour(item.time);
-  const endDate = new Date(date);
-  endDate.setHours(startHour, 0, 0, 0);
-  endDate.setMinutes(endDate.getMinutes() + item.durationMinutes);
-
-  const start = toCalendarTimestamp(date, startHour);
-  const end = `${endDate.getFullYear()}${String(endDate.getMonth() + 1).padStart(2, "0")}${String(endDate.getDate()).padStart(2, "0")}T${String(endDate.getHours()).padStart(2, "0")}${String(endDate.getMinutes()).padStart(2, "0")}00`;
-  const title = encodeURIComponent(item.title);
-  const details = encodeURIComponent(
-    `${item.title}\n\nRecurring weekly session.\nTime: ${item.time}\nDuration: ${item.duration}\nPrice: ${priceLabel(item.price)}\n\nRegister: ${REGISTRATION_URL}\nFee waiver for paid classes: ${FEE_WAIVER_URL}`,
-  );
-
-  return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&details=${details}&dates=${start}/${end}&ctz=America/New_York`;
 }
 
 function ClassCard({ item }: { item: ClassItem }) {
@@ -123,7 +74,7 @@ function ClassCard({ item }: { item: ClassItem }) {
         <div className="mb-5 grid gap-3 rounded-2xl bg-[#F8F5EE] p-4 text-sm text-[#1C1336]">
           <div className="flex items-center gap-3">
             <FaCalendarAlt className="text-[#4B1E91]" />
-            <span><strong>Every {item.day}</strong> · Next session {formatNextDate(item.day)}</span>
+            <span><strong>Every {item.day}</strong> · Next session {formatNextClassDate(item)}</span>
           </div>
           <div className="flex items-center gap-3">
             <FaClock className="text-[#4B1E91]" />
@@ -137,12 +88,12 @@ function ClassCard({ item }: { item: ClassItem }) {
 
         <div className="mt-auto grid gap-2">
           <a
-            href={REGISTRATION_URL}
+            href={intakeHref(item.registrationUrl)}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center justify-center gap-2 rounded-full bg-[#C9A84C] px-5 py-3 font-mono text-xs font-bold uppercase tracking-[0.16em] text-[#1C1336] transition-colors hover:bg-[#b8933e]"
           >
-            Register for Class <FaExternalLinkAlt size={11} />
+            Register on Eventbrite <FaExternalLinkAlt size={11} />
           </a>
           <div className={`grid gap-2 ${isPaid ? "sm:grid-cols-2" : ""}`}>
             {isPaid && (
@@ -156,7 +107,7 @@ function ClassCard({ item }: { item: ClassItem }) {
               </a>
             )}
             <a
-              href={buildCalendarLink(item)}
+              href={buildClassCalendarLink(item)}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2 rounded-full border border-[#C9A84C]/60 px-4 py-2.5 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#1C1336] transition-colors hover:bg-[#C9A84C]/15"
@@ -199,7 +150,7 @@ const ClassSearch: React.FC<ClassSearchProps> = ({ classes }) => {
       .sort((a, b) => {
         const daySort = (DAY_INDEX[a.day] ?? 0) - (DAY_INDEX[b.day] ?? 0);
         if (daySort !== 0) return daySort;
-        return parseStartHour(a.time) - parseStartHour(b.time);
+        return a.startLocal.localeCompare(b.startLocal);
       });
   }, [activeDay, activeTheme, activeTier, classes, searchTerm]);
 
@@ -212,9 +163,9 @@ const ClassSearch: React.FC<ClassSearchProps> = ({ classes }) => {
 
   const tierButtons = [
     { id: "all", label: `All ${classes.length}` },
-    { id: "free", label: "10 AM Free" },
-    { id: "workshop", label: "2 PM $10" },
-    { id: "intensive", label: "7 PM $20" },
+    { id: "free", label: "Free" },
+    { id: "workshop", label: "$10 Workshop" },
+    { id: "intensive", label: "$20 Intensive" },
   ];
 
   return (
@@ -227,12 +178,12 @@ const ClassSearch: React.FC<ClassSearchProps> = ({ classes }) => {
             </p>
             <h2 className="font-heading text-3xl font-black text-[#1C1336]">Browse the weekly schedule</h2>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-neutral-600">
-              Filter by day, price tier, or learning theme. All sessions are online in EDT, and paid sessions include a fee waiver option.
+              Filter by day, price tier, or learning theme. All sessions are online in Eastern Time, and paid sessions include a fee waiver option.
             </p>
           </div>
           <div className="rounded-2xl bg-[#1C1336] px-4 py-3 text-white">
             <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#C9A84C]">Correct weekly structure</p>
-            <p className="text-sm text-white/75">10 AM free · 2 PM $10 · 7 PM $20</p>
+            <p className="text-sm text-white/75">Seven free classes · Seven $10 workshops · Seven $20 intensives</p>
           </div>
         </div>
 

@@ -6,7 +6,7 @@ import { logo } from "../../assets";
 
 const navigateLinks = [
   ...(platformEntryPagesEnabled ? [{ label: "Intern Portal", href: "/intern-portal" }] : []),
-  { label: "Daily Classes", href: "/classes" },
+  { label: "Weekly Classes", href: "/classes" },
   { label: "Career Services", href: "/services-pricing" },
   { label: "Internship Program", href: "/global-internship-program" },
   { label: "Workforce Training", href: "/#workforce" },
@@ -14,7 +14,7 @@ const navigateLinks = [
 ];
 
 const formsLinks = [
-  { label: "Register for Classes", href: publicIntakeEnabled ? publicForms.classes : "/classes" },
+  { label: "Register for Classes", href: "/classes" },
   { label: "Request Services", href: "/services-pricing" },
   { label: "Internship Application", href: publicIntakeEnabled ? publicForms.internship : "/global-internship-program" },
   { label: "Business Consultation", href: "/inquiry" },

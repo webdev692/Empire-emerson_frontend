@@ -1,3 +1,5 @@
+import { weeklyClasses, formatClassTime } from './weekly-class-catalog';
+
 export interface ClassItem {
   id: number;
   title: string;
@@ -14,33 +16,27 @@ export interface ClassItem {
   spotsTaken: number;
   status: "ongoing" | "upcoming";
   featured?: boolean;
+  registrationUrl: string;
+  startLocal: string;
+  endLocal: string;
+  timezone: string;
+  effectiveDate: string;
+  firstOccurrence: string;
 }
 
 type TierId = 'free' | 'workshop' | 'intensive';
 
-const tierDetails: Record<TierId, Pick<ClassItem, 'time' | 'duration' | 'durationMinutes' | 'ticketType' | 'price' | 'spotsTotal'>> = {
+const tierDetails: Record<TierId, Pick<ClassItem, 'ticketType' | 'spotsTotal'>> = {
   free: {
-    time: '10:00 AM EDT',
-    duration: '60 minutes',
-    durationMinutes: 60,
     ticketType: 'Free Classes',
-    price: 0,
     spotsTotal: 150,
   },
   workshop: {
-    time: '2:00 PM EDT',
-    duration: '90 minutes',
-    durationMinutes: 90,
     ticketType: 'Paid Workshops',
-    price: 10,
     spotsTotal: 40,
   },
   intensive: {
-    time: '7:00 PM EDT',
-    duration: '2 hours',
-    durationMinutes: 120,
     ticketType: 'Paid Intensives',
-    price: 20,
     spotsTotal: 25,
   },
 };
@@ -56,11 +52,25 @@ function makeClass(
   spotsTaken: number,
   featured = false,
 ): ClassItem {
+  const scheduled = weeklyClasses.find(item => Number(item.classId) === id);
+  if (!scheduled || scheduled.weekday !== day || scheduled.title.toLowerCase() !== title.toLowerCase()) {
+    throw new Error(`Class ${id} does not match the approved weekly catalog`);
+  }
   return {
     id,
-    title,
-    day,
+    title: scheduled.title,
+    day: scheduled.weekday,
     ...tierDetails[tier],
+    time: `${formatClassTime(scheduled.startLocal)}–${formatClassTime(scheduled.endLocal)} ET`,
+    duration: `${scheduled.durationMinutes} minutes`,
+    durationMinutes: scheduled.durationMinutes,
+    price: scheduled.priceUsd,
+    registrationUrl: scheduled.eventbriteUrl,
+    startLocal: scheduled.startLocal,
+    endLocal: scheduled.endLocal,
+    timezone: scheduled.timezone,
+    effectiveDate: scheduled.effectiveDate,
+    firstOccurrence: scheduled.firstNewOccurrence,
     theme,
     category,
     description,

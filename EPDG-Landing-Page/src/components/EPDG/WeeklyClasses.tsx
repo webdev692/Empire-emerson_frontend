@@ -3,8 +3,6 @@ import React, { useState } from "react";
 import { classes } from "./classData";
 import { useFormModal } from "./FormModalContext";
 
-const FORM_CLASSES =
-  intakeHref("https://docs.google.com/forms/d/e/1FAIpQLSfOGM0MZ05Em3O502rC9HxvK5qzW06ATQMcMX2Fgcn9xBpncQ/viewform");
 const FORM_FEE_WAIVER = intakeHref("https://forms.gle/fWm9gHownQeorkNn7");
 
 const days = [
@@ -62,8 +60,8 @@ const WeeklyClasses: React.FC = () => {
         </h1>
         <div className="bg-[#041913] mb-5 rounded w-12 h-0.5" />
         <p className="mb-4 max-w-7xl text-gray-600 text-sm md:text-base leading-relaxed">
-          Classes are hosted weekly on Google Meet. Every day includes a free 60-minute session at
-          10 AM EDT, a $10 90-minute workshop at 2 PM EDT, and a $20 two-hour intensive at 7 PM EDT.
+          Classes are hosted weekly on Google Meet. Each day has a free 60-minute class, a $10 90-minute workshop,
+          and a $20 two-hour intensive. Check each listing for its weekday and Eastern Time schedule.
         </p>
         <p className="mb-10 max-w-7xl text-gray-700 text-sm leading-relaxed">
           Fee waivers are available for paid classes. The waiver request does not ask for sensitive
@@ -119,15 +117,14 @@ const WeeklyClasses: React.FC = () => {
                   {classItem.description}
                 </p>
                 <div className="flex flex-wrap gap-2 mt-auto">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      openForm(FORM_CLASSES, "Register for a Class", classItem.title)
-                    }
+                  <a
+                    href={intakeHref(classItem.registrationUrl)}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="bg-[#C9A84C] hover:bg-[#bba963] px-4 py-2.5 font-bold text-[#022B1F] text-sm uppercase tracking-wider transition-all duration-200 cursor-pointer"
                   >
-                    Register
-                  </button>
+                    Register on Eventbrite
+                  </a>
                   {classItem.price > 0 && (
                     <button
                       type="button"

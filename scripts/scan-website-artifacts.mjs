@@ -12,7 +12,8 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const { boundary } = validateFrozenPublicContent(root);
 const entryPages = validatePlatformEntryPagesRelease(root);
 const approval = JSON.parse(readFileSync(resolve(root, 'docs/PUBLIC_WEBSITE_REPAIR_2026-10-28.json'), 'utf8'));
-assert.equal(lfSha256(readFileSync(resolve(root, approval.legal_source_path))), approval.legal_source_sha256_lf);
+const classRollout = JSON.parse(readFileSync(resolve(root, 'docs/CLASS_CATALOG_ROLLOUT_2026-12-07.json'), 'utf8'));
+assert.equal(lfSha256(readFileSync(resolve(root, classRollout.legal_source_path))), classRollout.legal_source_sha256_lf);
 assert.deepEqual(approval.scope, ['Emerson_Empire', 'Agency_LandingPage', 'EPDG-Landing-Page']);
 for (const key of ['portal_activation_authorized', 'crm_changes_authorized', 'media_studio_changes_authorized']) assert.equal(approval[key], false);
 const files = dir => readdirSync(dir).flatMap(name => {
@@ -33,6 +34,9 @@ for (const [entity, site] of Object.entries(boundary.published)) {
   assert.equal(manifest.three_programs.email_drafts_only, false);
   assert.equal(manifest.website_repair.authorization_record, 'docs/PUBLIC_WEBSITE_REPAIR_2026-10-28.json');
   assert.equal(manifest.website_repair.legal_approved, approval.legal_publication_approved);
+  assert.equal(manifest.class_catalog.authorization_record, 'docs/CLASS_CATALOG_ROLLOUT_2026-12-07.json');
+  assert.equal(manifest.class_catalog.effective_date, classRollout.effective_date);
+  assert.equal(manifest.class_catalog.class_count, 21);
   for (const key of ['portal_changed', 'crm_changed', 'media_studio_changed']) assert.equal(manifest.website_repair[key], false);
   assert.equal(!!manifest.research, entity === 'TEE');
   assert.equal(!!manifest.project_studio, entity !== 'EPDG');

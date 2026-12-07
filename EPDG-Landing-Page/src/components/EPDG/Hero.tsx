@@ -42,7 +42,7 @@ const Hero: React.FC = () => {
               <path d="M4 17v2" />
               <path d="M5 18H3" />
             </svg>
-            <span>{publicIntakeEnabled ? "Daily classes · Registration open" : integratedPreview ? "Explore learning · Program schedules under review" : "Now enrolling for weekly classes"}</span>
+            <span>{publicIntakeEnabled ? "21 weekly classes · Eventbrite registration" : integratedPreview ? "Explore learning · Program schedules under review" : "Now enrolling for weekly classes"}</span>
           </span>
 
           <h1 className="mt-8 font-black text-white text-5xl sm:text-6xl lg:text-7xl leading-tight tracking-tighter heading">
@@ -72,8 +72,8 @@ const Hero: React.FC = () => {
 
           <div className="gap-4 grid sm:grid-cols-3 mt-12">
             <div className="bg-white/5 p-5 border border-[#C9A84C] rounded-3xl text-white/85 text-sm">
-              <p className="font-semibold">{publicIntakeEnabled ? "Daily class schedule" : integratedPreview ? "Class curriculum" : "21 Weekly Classes"}</p>
-              <p className="mt-2 text-white/65">{publicIntakeEnabled ? "10 AM free · 2 PM $10 USD or fee waiver · 7 PM $20 USD or fee waiver. All times Eastern." : integratedPreview ? "Explore existing topics; dates and enrollment are not confirmed." : "Hands-on learning, welcoming online and in-person cohorts."}</p>
+              <p className="font-semibold">{publicIntakeEnabled ? "Weekly class schedule" : integratedPreview ? "Class curriculum" : "21 Weekly Classes"}</p>
+              <p className="mt-2 text-white/65">{publicIntakeEnabled ? "Three classes per day, with times varying by weekday. Seven free classes, seven $10 workshops and seven $20 intensives. All times Eastern." : integratedPreview ? "Explore existing topics; dates and enrollment are not confirmed." : "Hands-on learning, welcoming online and in-person cohorts."}</p>
             </div>
             <div className="bg-white/5 p-5 border border-[#C9A84C] rounded-3xl text-white/85 text-sm">
               <p className="font-semibold">Career Services</p>

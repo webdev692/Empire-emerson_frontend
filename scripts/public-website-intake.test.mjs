@@ -32,8 +32,18 @@ test('public release opens only the founder-confirmed form paths and functional 
     ]) assert.equal(p.isApprovedPublicDestination(url),false,url);
   });
 });
-test('the public schedule has exactly the three confirmed daily sessions', async () => {
-  await policy('public-release','true',p => assert.deepEqual(p.dailySessions.map(s=>[s.time,s.minutes,s.price]),[['10:00 AM',60,0],['2:00 PM',90,10],['7:00 PM',120,20]]));
+test('public registration permits exactly the 21 approved Eventbrite destinations', async () => {
+  await policy('public-release','true',p => {
+    assert.equal(p.approvedClassRegistrationUrls.length, 21);
+    for (const url of p.approvedClassRegistrationUrls) {
+      assert.equal(p.isApprovedPublicDestination(url), true);
+      for (const changed of [url + '?redirect=https://example.org', url.replace('www.eventbrite.com', 'www.eventbrite.com.example.org'), url.replace('https:', 'http:'), url + '/edit']) assert.equal(p.isApprovedPublicDestination(changed), false);
+    }
+    assert.equal(p.isApprovedPublicDestination('https://www.eventbrite.com/e/unapproved-tickets-1'), false);
+  });
+  await policy('protected-review','true',p => {
+    for (const url of p.approvedClassRegistrationUrls) assert.equal(p.isApprovedPublicDestination(url), false);
+  });
 });
 
 test('unconfirmed public request links lead to the contact page while review links stay held', async () => {

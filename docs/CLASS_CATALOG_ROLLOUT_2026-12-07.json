@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "effective_date": "2026-12-07",
+  "timezone": "America/New_York",
+  "scope": [
+    "Emerson_Empire",
+    "Agency_LandingPage",
+    "EPDG-Landing-Page"
+  ],
+  "authorization": {
+    "source": "User request to execute the supplied Codex_21_Class_Website_Update_Prompt.md using EPDG_Approved_21_Class_Catalog_2026-12-07.csv",
+    "scope": "Approved weekly class mapping, related website schedule and registration references, validation, preview and production only when booking destinations agree."
+  },
+  "historical_website_approval": "docs/PUBLIC_WEBSITE_REPAIR_2026-10-28.json",
+  "legal_source_path": "shared/PublicLegalPages.tsx",
+  "supersedes_legal_source_sha256_lf": "3b48c6c45da2dba8f5db119716c2575d86eef857d5dfcd79c1dd204bb501f134",
+  "legal_source_sha256_lf": "b155f56a7da16075fc9b055c642b4e77ea9443cdd1ed16b3d2206a73df96ee4b",
+  "legal_change_scope": [
+    "Replace the obsolete class timetable with the supplied approved weekly schedule.",
+    "Correct class registration provider to Eventbrite; applications and fee-waivers retain Google Forms.",
+    "Date the class-specific update; preserve all unrelated legal language and fee-waiver review conditions."
+  ],
+  "maintained_catalog": "shared/weekly-class-catalog.ts",
+  "class_count": 21,
+  "program_end_date": null,
+  "production_gate": "Required website checks pass and advertised registration destinations agree with the schedule. A preview does not establish production release or external Eventbrite/Form edits.",
+  "portal_activation_authorized": false,
+  "crm_changes_authorized": false,
+  "media_studio_changes_authorized": false,
+  "registration_reconciliation": {
+    "authorized_on": "2026-12-06",
+    "authorization": "User instructed: the eventbrite should be updated now please fix the google form and then publish.",
+    "verified_at": "2026-12-06T23:53:31Z",
+    "eventbrite_classes_verified": 21,
+    "upcoming_occurrence_starts_verified": 84,
+    "eventbrite_verification": "Settled public titles and full weekly time ranges; four selectable upcoming starts per class; first ticket base admission. Public pickers expose starts, not occurrence ends.",
+    "supplemental_form_url": "https://docs.google.com/forms/d/e/1FAIpQLSfOGM0MZ05Em3O502rC9HxvK5qzW06ATQMcMX2Fgcn9xBpncQ/viewform",
+    "supplemental_form_choices_updated": 21,
+    "supplemental_form_public_readback": "All 21 active choices match the approved schedule; effective date and America/New_York description publicly verified after saving. Archived historical questions and response routing preserved.",
+    "remaining_schedule_mismatches": [],
+    "website_publication": "Authorized after required exact-source checks; deployment receipts must separately establish production publication."
+  }
+}
