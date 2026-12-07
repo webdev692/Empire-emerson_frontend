@@ -1045,3 +1045,22 @@ The user explicitly requested correction of the supplemental Google Form followe
 The existing supplemental form was updated in place through its existing authorized editor. All 21 active class-choice labels now match the approved times. Its description records December 7, 2026 and America/New_York. A separate signed-out responder view verified all 21 exact labels after saving at the same public URL. Historical archived questions, existing responses, optional-support branching, consent and payment distinctions were preserved. No participant response was submitted and no account or permission change occurred.
 
 The website's stale-form warning is replaced with normal instructions to use the same class and session date as the Eventbrite booking. The rollout authorization receipt records this reconciliation. Earlier audit entries remain historical. Required checks and explicitly targeted Git builds for the three public sites remain mandatory; this entry records readiness, not completed publication. Fresh source, hosted and production receipts follow in the workspace evidence directory. Preserve [skip netlify] in commits and merge messages and keep the separate protected portal on its existing SSO-locked deployment. Recovery remains a reviewed fix-forward source change and targeted public rebuild.
+
+
+## December 6, 2026 — Approved 21-class weekly catalog published
+
+<!-- class-catalog-publication:797f867382bba7bdf9d8d9b3a452f472548ad43a -->
+
+[PR #62](https://github.com/webdev692/Empire-emerson_frontend/pull/62) merged as `797f867382bba7bdf9d8d9b3a452f472548ad43a`, with a tree identical to reviewed head `5aafc27601cdb5a05b08498240a442437a03bde8`. All 15 exact-head local groups and 121 tests passed, together with seven required GitHub jobs and fresh three-site previews. Eventbrite reconciliation verified all 21 classes and 84 upcoming starts; independent public readback confirmed all 21 corrected supplemental-form choices. Earlier held-release entries remain historical.
+
+| Public project | Live catalog | Production deployment | Published UTC |
+| --- | --- | --- | --- |
+| theemerson | [Classes](https://theemerson.netlify.app/classes/) | [6b15f80775b33ef4c32ff3e4](https://app.netlify.com/projects/theemerson/deploys/6b15f80775b33ef4c32ff3e4) | 2026-12-07T00:05:01.435Z |
+| emersonagency | [Classes](https://emersonagency.netlify.app/classes/) | [6b15f808642714d10f7f1203](https://app.netlify.com/projects/emersonagency/deploys/6b15f808642714d10f7f1203) | 2026-12-07T00:04:59.239Z |
+| emersonprofessionaldevelopment | [Classes](https://emersonprofessionaldevelopment.netlify.app/classes/) | [6b15f809024a33c4bb3c82a5](https://app.netlify.com/projects/emersonprofessionaldevelopment/deploys/6b15f809024a33c4bb3c82a5) | 2026-12-07T00:05:08.377Z |
+
+Production readback at 2026-12-07T00:05:42.128Z passed all three current deployments, clean exact-source manifests, 273 source fields, 21 cards and exact registration destinations per site, 14 paid-class waiver links and removal of the obsolete registration warning. Timetable effective date is December 7, 2026; times use America/New_York. Targeted live browser observations were recorded at 2026-12-07T00:07:14Z; exact coverage is preserved in the publication document.
+
+Only the three public projects were rebuilt. The protected epdg portal remains on deployment `6af0ddc0208d400c348cdccd` with team SSO required for all deploys, as confirmed by a separate read-only provider observation. No portal publication, unlock, account, permission, backend, CRM, database or private-record mutation was performed by this release. Existing supplemental-form responses and routing were preserved; no participant registration or checkout was submitted.
+
+The full public-safe record is [CLASS_CATALOG_PUBLICATION_2026-12-06.md](CLASS_CATALOG_PUBLICATION_2026-12-06.md). Evidence remains in the workspace outside GitHub. This additive documentation receipt does not publish a new build. Retain `[skip netlify]`; recovery remains reviewed fix-forward source and targeted public builds, preserving the portal lock and prior receipts.
