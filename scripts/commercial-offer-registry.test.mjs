@@ -149,3 +149,62 @@ test('free official resources are non-revenue with no invented checkout charge',
   free.price = offer().price;
   assert.equal(validateOfferRegistry(registry([free])).valid, false);
 });
+
+function syntheticEpdgSource() {
+  const offers = Array.from({ length: 24 }, (_, i) => {
+    const existing = i < 3, amount = existing ? i * 10 : 399;
+    return { id: `P-SYN-${String(i + 1).padStart(2, '0')}`, category: existing ? 'Existing individual education' : 'Institutional training', name: 'Synthetic EPDG reference', price_usd: amount, billing: existing ? 'per_participant' : 'fixed', delivery_hours_estimate: null, turnaround: 'Synthetic schedule', scope: 'Synthetic source scope only.', exclusions: 'Not a customer offer.', status: 'pilot', suggested_routing: 'Synthetic EPDG', currency: 'USD', live_checkout_enabled: false, public_status: 'draft', cta: 'Synthetic information', price_is_proposed: !existing, revenue_type: existing ? amount === 0 ? 'non_revenue' : 'existing_registration' : 'proposed_external_order', component_offer_ids: [], related_offer_ids: [], canonical_offer_id: null, estimated_nonlabor_direct_cost_usd: 0, release_gate: 'Synthetic owner review', legal_contracting_entity: 'UNCONFIRMED', accounting_note: 'Synthetic one external order only', existing_public_catalog: existing };
+  });
+  const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  const classes = Array.from({ length: 21 }, (_, i) => ({ class_reference: `EPDG-CLASS-${String(i + 1).padStart(2, '0')}`, offer_id: offers[i % 3].id, day: days[Math.floor(i / 3)], time_et: 'Synthetic time', title: 'Synthetic class', advertised_base_usd: (i % 3) * 10, duration_minutes: [60, 90, 120][i % 3], source_url: 'https://emersonprofessionaldevelopment.netlify.app/classes/', eventbrite_event_id: null, route_rule: 'Use existing registration only', special_hold: null }));
+  return { version: 'synthetic-epdg-draft', status: 'Owner review only; existing public schedule preserved; no new public publication, intake or checkout', seller_display_name: 'Synthetic EPDG', legal_contracting_entity: 'UNCONFIRMED', routing_note: 'Synthetic only', proposed_legacy_alias_map: { 'H-SYN-01': 'P-SYN-04' }, legacy_alias_map_requires_approval: true, existing_class_routes: classes, offers };
+}
+function importSyntheticEpdg(value = syntheticEpdgSource()) {
+  const legacy = offer('H-SYN-01');
+  const sources = [{ fileName: 'legacy-synthetic.json', contents: JSON.stringify({ schemaVersion: 1, offers: [legacy] }) }, { fileName: 'epdg-synthetic.json', contents: JSON.stringify(value) }];
+  const expectedSources = [{ fileName: 'legacy-synthetic.json', ownerBrand: 'HELENA', expectedOffers: 1 }, { fileName: 'epdg-synthetic.json', ownerBrand: 'EPDG', expectedOffers: 24, sourceVersion: 'synthetic-epdg-draft' }];
+  return importCommercialSources(sources, { expectedSources });
+}
+
+test('EPDG class map remains metadata with 21 routes, three existing tiers and 31.5 scheduled hours', () => {
+  const result = importSyntheticEpdg();
+  assert.equal(result.report.sourceOfferCount, 25, '24 P references plus one synthetic legacy offer; class rows are not added');
+  assert.equal(result.report.existingClassRouteCount, 21);
+  assert.equal(result.report.existingRegistrationReferenceCount, 3);
+  assert.equal(result.report.sourceMetadata[0].existingClassRoutes.reduce((sum, item) => sum + item.duration_minutes, 0), 1890);
+  assert.equal(result.registry.offers.some(item => item.ownerBrand === 'EPDG'), false);
+  for (const change of [value => { value.existing_class_routes.pop(); }, value => { value.existing_class_routes[1].duration_minutes = 60; }, value => { value.offers[1].price_is_proposed = true; }, value => { value.offers[0].component_offer_ids = null; }, value => { value.existing_class_routes[0].eventbrite_event_id = 'invented-event'; }]) {
+    const changed = syntheticEpdgSource(); change(changed); assert.throws(() => importSyntheticEpdg(changed));
+  }
+});
+
+test('proposed legacy normalization is diagnostic only and cannot rewrite original IDs or canonical links', () => {
+  const source = syntheticEpdgSource(), original = clone(source), result = importSyntheticEpdg(source);
+  assert.deepEqual(source, original);
+  assert.equal(result.privateRegistry.offers.find(item => item.id === 'H-SYN-01').canonicalOfferId, undefined);
+  const diagnostic = result.report.normalizationDiagnostics[0];
+  assert.equal(diagnostic.from, 'H-SYN-01'); assert.equal(diagnostic.to, 'P-SYN-04');
+  assert.equal(diagnostic.applied, false); assert.equal(diagnostic.approvalRequired, true); assert.equal(diagnostic.samePriceBasis, true);
+  source.legacy_alias_map_requires_approval = false;
+  assert.throws(() => importSyntheticEpdg(source), /approval-required/);
+});
+
+test('existing class references never enter new commercial intake even if publication flags are approved', () => {
+  for (const free of [true, false]) {
+    const item = offer('P-SYN-01', { ownerBrand: 'EPDG', serviceId: 'institutional-training', existingPublicCatalog: true, revenueType: free ? 'non_revenue' : 'existing_registration', status: 'approved', publication: { previewApproved: true, publicApproved: true, checkoutApproved: false }, price: { currency: 'USD', kind: free ? 'free' : 'fixed', amountMinor: free ? 0 : 1000, interval: 'participant', sourceText: 'Synthetic existing class tier' } });
+    assert.equal(validateOfferRegistry(registry([item])).valid, true);
+    assert.equal(getInquiryOffer(registry([item]), item.id), null);
+    assert.equal(getInquiryOffer(registry([item]), item.id, { preview: true }), null);
+    assert.deepEqual(projectOfferRegistry(registry([item]), { preview: true }).offers, []);
+    item.publication.checkoutApproved = true;
+    assert.equal(validateOfferRegistry(registry([item])).valid, false);
+  }
+});
+
+test('incomplete digital products remain withheld and cannot gain publication through a hold', () => {
+  const item = offer('P-SYN-01', { ownerBrand: 'EPDG', serviceId: 'digital-resources', revenueType: 'digital_product', status: 'hold', publication: { previewApproved: false, publicApproved: false, checkoutApproved: false } });
+  assert.equal(validateOfferRegistry(registry([item])).valid, true);
+  assert.equal(getInquiryOffer(registry([item]), item.id, { preview: true }), null);
+  item.publication.previewApproved = true;
+  assert.equal(validateOfferRegistry(registry([item])).valid, false);
+});

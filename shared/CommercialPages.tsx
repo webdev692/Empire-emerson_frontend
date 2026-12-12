@@ -13,6 +13,7 @@ import {
 } from './commercial-catalog';
 import type { CommercialService, CommercialServiceId } from './commercial-catalog';
 import type { OfferOwnerBrand } from './commercial-offer-registry.mjs';
+import { professionalTrainingOrigin, professionalTrainingPath } from './institutional-training';
 
 function InquiryLink({ service, label = 'Discuss your project' }: { service: CommercialServiceId; label?: string }) {
   return <a className="modern-button" href={commercialInquiryHref(service)} data-commercial-cta={service}>{label}</a>;
@@ -88,7 +89,7 @@ function ServicesDirectory() {
   </>;
 }
 
-function ServiceLanding({ service }: { service: CommercialService }) {
+function ServiceLanding({ service, entity }: { service: CommercialService; entity: PublicEntity }) {
   return <>
     <PublicHero eyebrow={service.provider} title={service.title} description={service.summary}>
       <InquiryLink service={service.id} />
@@ -108,7 +109,7 @@ function ServiceLanding({ service }: { service: CommercialService }) {
       <Card title="Classes and workshops" href="/classes" label="View classes and registration"><p>Review the current class schedule, fees and fee-waiver information through the existing registration pathway.</p></Card>
       <Card title="Original resource development" href="/resource-marketplace" label="Explore planned resource categories"><p>Workbooks and templates require content, accessibility and rights review before they can be offered for download or purchase.</p></Card>
     </CardGrid></Section>}
-    <RegisteredOfferCollection serviceId={service.id} />
+    {service.id === 'institutional-training' ? <Section eyebrow="EPDG institutional planning" title="Plan your learning arrangement with EPDG."><div className="modern-prose"><p>Shared instructor capacity remains unconfirmed. Use EPDG’s professional training page to prepare the audience, learning objectives, access needs and delivery responsibilities before requesting an arrangement.</p><a className="modern-button-secondary" href={`${entity === 'EPDG' ? '' : professionalTrainingOrigin}${professionalTrainingPath}`}>Explore EPDG professional training</a></div></Section> : <RegisteredOfferCollection serviceId={service.id} />}
     <EngagementProcess />
     <Faq items={[
       { question: 'What should I include in an initial inquiry?', answer: <p>Share your organization or project, the audience, a brief description of the need and a preferred timeframe. Please leave out confidential documents, account details, student records and personal identifiers. Any necessary document exchange is arranged separately after the scope is agreed.</p> },
@@ -210,7 +211,7 @@ export function createCommercialPages(entity: PublicEntity): PublicPage[] {
     { path: '/professional-services', title: 'Professional Services', description: 'Explore research, professional communication, operations, sports administration, institutional training and educational resources across the Emerson companies.', content: <ServicesDirectory /> },
     { path: '/professionals/helena-emerson', title: 'Lyric Helena Emerson — Professional Portfolio', description: 'Explore Helena’s independent scholarship, educational program development and research and professional communication services.', content: <ProfessionalPortfolio entity={entity} person="helena" /> },
     { path: '/professionals/darin-james', title: 'Darin James — Professional Portfolio', description: 'Explore Darin’s business management, team coordination and developing operations and sports-administration practice.', content: <ProfessionalPortfolio entity={entity} person="darin" /> },
-    ...commercialServices.map(service => ({ path: service.path, title: service.title, description: `${service.provider}: ${service.summary}`, content: <ServiceLanding service={service} /> })),
+    ...commercialServices.map(service => ({ path: service.path, title: service.title, description: `${service.provider}: ${service.summary}`, content: <ServiceLanding service={service} entity={entity} /> })),
     { path: '/partnership-inquiry', title: 'Partnership Opportunities', description: 'Discuss institutional, educational, community and referral partnerships with clearly defined responsibilities across the Emerson ecosystem.', content: <CollaborationPage sponsorship={false} /> },
     { path: '/sponsorship-inquiry', title: 'Sponsorship Opportunities', description: 'Explore support for accessible learning, professional development and defined community initiatives through a scoped sponsorship conversation.', content: <CollaborationPage sponsorship /> },
     { path: '/resource-marketplace', title: 'Digital Resource Marketplace — In Development', description: 'Explore the planned original workbook, template, research and curriculum collections. No marketplace products are currently offered for sale.', content: <ResourceMarketplace /> },

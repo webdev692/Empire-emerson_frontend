@@ -393,11 +393,13 @@ try {
     try {
       const page = await context.newPage();
       const destination = 'https://calendly.com/emerson-browser-fixture/consultation';
-      await mockIntake(page, configuration({ bookings: { helena: destination } }));
+      await mockIntake(page, configuration({ bookings: { helena: destination, training: 'https://calendly.com/emerson-browser-fixture/paused-training' } }));
       await visit(page, first.base + '/consultation?utm_source=qa');
       const link = page.getByRole('link', { name: 'Choose a consultation time', exact: true });
       assert.equal(await link.getAttribute('href'), destination);
       assert.equal(await link.getAttribute('rel'), 'noreferrer');
+      assert.equal(await page.locator('a[href*="paused-training"]').count(), 0, 'Institutional scheduling remains paused even if a stale configuration response includes a URL');
+      assert.equal(await page.locator('a[href="/commercial-inquiry?service=institutional-training&consultation=training"]').count(), 1);
       await page.route(destination, route => route.fulfill({ status: 200, contentType: 'text/html', body: '<h1>Mock booking destination</h1>' }));
       await link.click();
       await page.getByRole('heading', { name: 'Mock booking destination' }).waitFor();

@@ -23,7 +23,7 @@ run('public-regression', ['--experimental-strip-types', '--test', '--test-concur
 run('public-shared-lint', ['Emerson_Empire/node_modules/eslint/bin/eslint.js', '--config', 'Emerson_Empire/eslint.config.js', 'shared/**/*.ts', 'shared/**/*.tsx', '--max-warnings', '0']);
 run('commercial-intake-security', ['--experimental-strip-types', '--test', 'scripts/commercial-intake.test.mjs']);
 run('commercial-social-links', ['--experimental-strip-types', '--test', 'scripts/commercial-social.test.mjs']);
-run('commercial-phase-two', ['--experimental-strip-types', '--test', 'scripts/commercial-offer-registry.test.mjs', 'scripts/commercial-phase-two.test.mjs']);
+run('commercial-phase-two', ['--experimental-strip-types', '--test', 'scripts/commercial-offer-registry.test.mjs', 'scripts/commercial-phase-two.test.mjs', 'scripts/institutional-training.test.mjs']);
 for (const app of ['Emerson_Empire', 'Agency_LandingPage', 'EPDG-Landing-Page']) {
   for (const action of ['build:website', 'lint', 'smoke']) run(app + '-' + action, [npm, 'run', action], resolve(root, app));
 }

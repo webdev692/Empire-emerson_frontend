@@ -4,7 +4,7 @@ export const offerServiceIds = Object.freeze(['general', 'research-communication
 const offerStatuses = ['draft', 'hold', 'inquiry-only', 'approved'];
 const priceKinds = ['fixed', 'from', 'recurring', 'quote', 'free', 'commission'];
 const intervals = [null, 'month', 'year', 'session', 'hour', 'participant'];
-const revenueTypes = ['non_revenue', 'proposed_external_order', 'direct_service', 'sponsorship', 'bundle', 'quote_only', 'license', 'referral', 'affiliate', 'alias'];
+const revenueTypes = ['non_revenue', 'proposed_external_order', 'direct_service', 'sponsorship', 'bundle', 'quote_only', 'license', 'referral', 'affiliate', 'alias', 'existing_registration', 'digital_product'];
 const idPattern = /^[A-Z][A-Z0-9]{0,7}-[A-Z0-9]{2,16}-[0-9]{2,4}$/;
 const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const text = (value, max) => typeof value === 'string' && value.trim() === value && value.length > 0 && value.length <= max && !/[\u0000-\u0008\u000b\u000c\u000e-\u001f<>]/u.test(value);
@@ -22,7 +22,7 @@ export function validateOfferRegistry(registry, { expectedOfferCount = null } = 
   const fields = ['id', 'ownerBrand', 'serviceId', 'title', 'summary', 'scope', 'exclusions', 'turnaround', 'price', 'status', 'publication', 'contractingEntityKey', 'bundleComponents', 'source', 'flagship'];
   registry.offers.forEach((offer, index) => {
     const at = `offers[${index}]`;
-    const optional = ['canonicalOfferId', 'relatedOfferIds', 'revenueType'];
+    const optional = ['canonicalOfferId', 'relatedOfferIds', 'revenueType', 'existingPublicCatalog'];
     if (!record(offer) || fields.some(field => !Object.hasOwn(offer, field)) || Object.keys(offer).some(field => ![...fields, ...optional].includes(field))) { errors.push(`${at}: unknown or missing fields`); return; }
     if (typeof offer.id !== 'string' || !idPattern.test(offer.id)) errors.push(`${at}.id: invalid identifier`);
     else if (byId.has(offer.id)) errors.push(`${at}.id: duplicate identifier`);
@@ -39,6 +39,9 @@ export function validateOfferRegistry(registry, { expectedOfferCount = null } = 
     if (offer.canonicalOfferId !== undefined && offer.canonicalOfferId !== null && (typeof offer.canonicalOfferId !== 'string' || !idPattern.test(offer.canonicalOfferId))) errors.push(`${at}.canonicalOfferId: invalid identifier`);
     if (offer.relatedOfferIds !== undefined && (!Array.isArray(offer.relatedOfferIds) || offer.relatedOfferIds.length > 40 || offer.relatedOfferIds.some(id => typeof id !== 'string' || !idPattern.test(id)) || new Set(offer.relatedOfferIds).size !== offer.relatedOfferIds.length)) errors.push(`${at}.relatedOfferIds: invalid references`);
     if (offer.revenueType !== undefined && !revenueTypes.includes(offer.revenueType)) errors.push(`${at}.revenueType: unsupported source classification`);
+    if (offer.existingPublicCatalog !== undefined && typeof offer.existingPublicCatalog !== 'boolean') errors.push(`${at}.existingPublicCatalog: expected boolean`);
+    if (offer.revenueType === 'existing_registration' && offer.existingPublicCatalog !== true) errors.push(`${at}: existing registrations require the separate public-program reference flag`);
+    if (offer.existingPublicCatalog === true && (offer.canonicalOfferId || offer.bundleComponents?.length || !['non_revenue', 'existing_registration'].includes(offer.revenueType))) errors.push(`${at}: existing program references cannot become commercial bundles or aliases`);
     if ((offer.revenueType === 'alias') !== Boolean(offer.canonicalOfferId)) errors.push(`${at}: aliases require a canonical reference and cannot be independent revenue offers`);
     if (offer.canonicalOfferId && offer.bundleComponents?.length) errors.push(`${at}: aliases cannot also contain bundle components`);
     if (offer.contractingEntityKey !== null && (typeof offer.contractingEntityKey !== 'string' || !/^[a-z][a-z0-9-]{1,79}$/.test(offer.contractingEntityKey))) errors.push(`${at}.contractingEntityKey: invalid configuration key`);
@@ -111,7 +114,7 @@ export function projectOfferRegistry(registry, { preview = false } = {}) {
   function include(id) {
     if (eligible.has(id)) return eligible.get(id);
     const offer = offers.get(id);
-    const allowed = ['approved', 'inquiry-only'].includes(offer.status) && (preview ? offer.publication.previewApproved : offer.publication.publicApproved) && offer.bundleComponents.every(component => include(component.offerId)) && (!offer.canonicalOfferId || include(offer.canonicalOfferId));
+    const allowed = offer.existingPublicCatalog !== true && offer.revenueType !== 'existing_registration' && ['approved', 'inquiry-only'].includes(offer.status) && (preview ? offer.publication.previewApproved : offer.publication.publicApproved) && offer.bundleComponents.every(component => include(component.offerId)) && (!offer.canonicalOfferId || include(offer.canonicalOfferId));
     eligible.set(id, allowed);
     return allowed;
   }

@@ -10,11 +10,12 @@ export const expectedCommercialSources = Object.freeze([
   { fileName: 'Darin_Batch_B_Offer_Registry.json', ownerBrand: 'DARIN', expectedOffers: 24, sourceVersion: '2026-12-12-batch-b-draft' },
   { fileName: 'Emerson_Empire_Batch_C_Offer_Registry.json', ownerBrand: 'TEE', expectedOffers: 20, sourceVersion: '2026-12-12-batch-c-draft' },
   { fileName: 'Emerson_Agency_Batch_D_Offer_Registry.json', ownerBrand: 'TEA', expectedOffers: 24, sourceVersion: '2026-12-12-batch-d-draft' },
+  { fileName: 'EPDG_Batch_E_Offer_Registry.json', ownerBrand: 'EPDG', expectedOffers: 24, sourceVersion: '2026-12-12-batch-e-draft' },
 ]);
 const digest = value => createHash('sha256').update(value).digest('hex');
 
 /**
- * Imports canonical fixtures or the exact four reviewed original source formats.
+ * Imports canonical fixtures or the exact five reviewed original source formats.
  * Original source files are not copied into the repository or browser artifacts.
  * Changed formats or review gates stop for a reviewed adapter; raw sources remain private.
  */
@@ -25,6 +26,7 @@ export function importCommercialSources(sources, { expectedSources = expectedCom
   const receipts = [];
   const offers = [];
   const readinessRecords = [];
+  const sourceMetadata = [];
   for (const expected of expectedSources) {
     const source = sources.find(item => item.fileName === expected.fileName);
     if (!source || typeof source.contents !== 'string') throw new Error(`Missing original source: ${expected.fileName}`);
@@ -42,6 +44,7 @@ export function importCommercialSources(sources, { expectedSources = expectedCom
     }
     receipts.push({ fileName: expected.fileName, sha256, count: parsed.offers.length, sourceVersion: adapted.sourceVersion, sourceStatus: adapted.sourceStatus });
     if (adapted.records) readinessRecords.push(...adapted.records.map(record => ({ fileName: expected.fileName, sha256, ownerBrand: expected.ownerBrand, ...record })));
+    if (adapted.metadata) sourceMetadata.push({ fileName: expected.fileName, sha256, ...adapted.metadata });
   }
   const owners = new Map(offers.map(offer => [offer.id, offer.ownerBrand]));
   for (const offer of offers) for (const component of offer.bundleComponents ?? []) if (component.deliveryBrand === null) component.deliveryBrand = owners.get(component.offerId) ?? null;
@@ -49,6 +52,11 @@ export function importCommercialSources(sources, { expectedSources = expectedCom
   const candidate = { schemaVersion: 1, registryVersion, offers };
   const validation = validateOfferRegistry(candidate, { expectedOfferCount: expectedSources.reduce((total, item) => total + item.expectedOffers, 0) });
   if (!validation.valid) throw new Error(`Registry validation failed: ${validation.errors.join('; ')}`);
+  const normalizationDiagnostics = sourceMetadata.flatMap(source => Object.entries(source.proposedLegacyAliases).map(([from, to]) => {
+    const prior = offers.find(offer => offer.id === from), proposed = offers.find(offer => offer.id === to);
+    if (!prior || !proposed || from === to) throw new Error('Proposed normalization reference is unresolved or self-referencing.');
+    return { sourceFile: source.fileName, from, to, approvalRequired: true, applied: false, samePriceBasis: ['currency', 'kind', 'amountMinor', 'interval'].every(key => prior.price[key] === proposed.price[key]), identicalScope: JSON.stringify(prior.scope) === JSON.stringify(proposed.scope), affectedComponentParents: offers.filter(offer => offer.bundleComponents.some(component => component.offerId === from)).map(offer => offer.id), note: 'Proposed normalization only; preserve original IDs, scopes, aliases, orders and receipts until explicit integration approval.' };
+  }));
   const registry = projectOfferRegistry(candidate, { preview });
   return {
     registry, privateRegistry: candidate,
@@ -60,8 +68,10 @@ export function importCommercialSources(sources, { expectedSources = expectedCom
       aliasCount: offers.filter(offer => offer.canonicalOfferId).length,
       relatedReferenceCount: offers.reduce((total, offer) => total + (offer.relatedOfferIds?.length ?? 0), 0),
       heldOfferCount: offers.filter(offer => offer.status === 'hold').length,
+      existingRegistrationReferenceCount: offers.filter(offer => offer.existingPublicCatalog).length,
+      existingClassRouteCount: sourceMetadata.reduce((total, source) => total + source.existingClassRoutes.length, 0),
       checkoutEnabled: false, sourceReceipts: receipts,
-      readinessRecords,
+      readinessRecords, sourceMetadata, normalizationDiagnostics,
       notes: ['Source price numbers are converted exactly from USD to integer cents; scopes and exclusions are retained.', 'Source planning labels do not override owner-review public_status:draft.', 'Held/draft offers and bundles with withheld components are excluded.', 'Aliases resolve to their canonical offer and are not separate billable sales.', 'A bundle is one external sale; unspecified quantities and allocations remain unspecified.', 'Contracting entity keys do not establish legal ownership or tax treatment.'],
     },
   };

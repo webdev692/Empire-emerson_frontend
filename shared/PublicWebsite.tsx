@@ -16,6 +16,7 @@ export default function PublicWebsite({ entity, pages, pathname }: { entity: Pub
       '/professional-services': 'general', '/professionals/helena-emerson': 'research-communication',
       '/professionals/darin-james': 'operations-sports', '/research-communication': 'research-communication',
       '/operations-sports': 'operations-sports', '/institutional-training': 'institutional-training',
+      '/professional-training': 'institutional-training',
       '/educational-resources': 'educational-resources', '/partnership-inquiry': 'partnership',
       '/sponsorship-inquiry': 'sponsorship', '/resource-marketplace': 'digital-resources',
     };

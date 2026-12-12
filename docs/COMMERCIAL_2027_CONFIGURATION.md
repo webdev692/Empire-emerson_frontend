@@ -15,7 +15,7 @@ Configure each marketing site's **Functions** scope. Do not use `VITE_`, `PUBLIC
 | `COMMERCIAL_PRIVACY_APPROVED` | `true` only after the company approves the notice, retention schedule, access assignments and processor configuration. |
 | `COMMERCIAL_BOOKING_HELENA_URL` | Exact approved event link, not a scheduler homepage. Optional. |
 | `COMMERCIAL_BOOKING_DARIN_URL` | Exact approved event link. Optional. |
-| `COMMERCIAL_BOOKING_TRAINING_URL` | Exact approved institutional consultation event link. Optional. |
+| `COMMERCIAL_BOOKING_TRAINING_URL` | Reserved; currently ignored while owner-confirmed instructor capacity is pending. A URL cannot bypass the institutional scheduling pause. |
 | `COMMERCIAL_BOOKING_PARTNERSHIP_URL` | Exact approved Empire partnership-discovery event link. Optional. |
 | `COMMERCIAL_BOOKING_GENERAL_URL` | Exact approved general-project event link. Optional. |
 | `COMMERCIAL_NEWSLETTER_ACTIONS_MODE` | Separate withdrawal/confirmation switch: unset is off; `sandbox` targets a CRM preview; `production` requires the published CRM and production context. Keep this available for existing subscriptions when new intake is closed. |

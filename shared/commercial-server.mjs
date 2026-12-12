@@ -73,6 +73,9 @@ function configuration(env, context) {
 export function bookingLinks(env) {
   const allowedHosts = ['calendly.com', 'calendar.google.com', 'outlook.office.com', 'outlook.office365.com'];
   return Object.fromEntries(consultationTypes.flatMap(key => {
+    // Owner confirmed shared instructor capacity is pending. A configured URL
+    // must not bypass the manual-only institutional scheduling boundary.
+    if (key === 'training') return [];
     try {
       const url = new URL(env(`COMMERCIAL_BOOKING_${key.toUpperCase()}_URL`));
       return url.protocol === 'https:' && allowedHosts.includes(url.hostname) && !url.username && !url.password && !url.search && !url.hash && url.pathname !== '/' ? [[key, url.href]] : [];

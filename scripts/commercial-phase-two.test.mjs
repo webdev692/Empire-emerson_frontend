@@ -21,9 +21,10 @@ test('unknown offers and unsupported newsletter preferences fail closed', () => 
   assert.equal(validateIntake({ ...input, newsletterConsent: false }, 'TEA'), null);
   assert.equal(validateIntake({ ...input, preferences: { brands: ['HR'], topics: [] } }, 'TEA'), null);
 });
-test('booking links support five types without query-string contact leakage', () => {
+test('booking links withhold institutional scheduling and reject query-string contact leakage', () => {
   const links = bookingLinks(() => 'https://calendly.com/test-only/general');
-  assert.deepEqual(Object.keys(links), ['helena', 'darin', 'partnership', 'training', 'general']);
+  assert.deepEqual(Object.keys(links), ['helena', 'darin', 'partnership', 'general']);
+  assert.deepEqual(bookingLinks(key => key === 'COMMERCIAL_BOOKING_TRAINING_URL' ? 'https://calendly.com/test-only/training' : undefined), {});
   assert.deepEqual(bookingLinks(() => 'https://calendly.com/test-only/general?email=private@example.invalid'), {});
 });
 const origin = 'https://phase-two--theemerson.netlify.app';

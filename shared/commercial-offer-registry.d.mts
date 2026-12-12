@@ -15,7 +15,8 @@ export type RegisteredCommercialOffer = {
   bundleComponents: { offerId: string; quantity: number | null; deliveryBrand: OfferOwnerBrand }[];
   canonicalOfferId?: string | null;
   relatedOfferIds?: string[];
-  revenueType?: 'non_revenue' | 'proposed_external_order' | 'direct_service' | 'sponsorship' | 'bundle' | 'quote_only' | 'license' | 'referral' | 'affiliate' | 'alias';
+  revenueType?: 'non_revenue' | 'proposed_external_order' | 'direct_service' | 'sponsorship' | 'bundle' | 'quote_only' | 'license' | 'referral' | 'affiliate' | 'alias' | 'existing_registration' | 'digital_product';
+  existingPublicCatalog?: boolean;
   source: { fileName: string; sha256: string; recordId: string };
   flagship: boolean;
 };
