@@ -15,6 +15,7 @@ import type { CommercialService, CommercialServiceId } from './commercial-catalo
 import type { OfferOwnerBrand } from './commercial-offer-registry.mjs';
 import { professionalTrainingOrigin, professionalTrainingPath } from './institutional-training';
 import { DigitalResourceProducts, ResourceAccess } from './DigitalResourceProducts';
+import ResourceDirectoryPlanning from './ResourceDirectoryPlanning';
 
 function InquiryLink({ service, label = 'Discuss your project' }: { service: CommercialServiceId; label?: string }) {
   return <a className="modern-button" href={commercialInquiryHref(service)} data-commercial-cta={service}>{label}</a>;
@@ -202,6 +203,7 @@ function ResourceMarketplace() {
     <Section eyebrow="Publication status" title="No marketplace products are currently offered for sale."><div className="modern-prose"><p>The categories below describe the marketplace being developed. They are not available products, download links or preorders. Existing public educational resources remain available through the resource library.</p><p>Before a product is listed, its original content, rights, accessible format, permitted uses, support, price and delivery process must be reviewed. A purchase option will appear only when those requirements are met.</p></div></Section>
     <ResourceAccess />
     <DigitalResourceProducts />
+    <ResourceDirectoryPlanning />
     <Section tone="mist" eyebrow="Planned collections" title="Resources organized around how people work and learn."><CardGrid>{resourceCategories.map(category => <Card key={category.id} title={category.name}><p>{category.description}</p><p><strong>Collection in development</strong></p></Card>)}</CardGrid></Section>
     <Section eyebrow="What a future listing will explain" title="Know what you can use before you purchase."><div className="modern-prose"><ul><li>The creator, intended audience and learning or practical purpose.</li><li>Exactly which files, formats and accessibility features are included.</li><li>Whether use is individual, organizational or covered by a separate license.</li><li>The total price, delivery method and support or refund terms.</li><li>Any educational or professional limitations relevant to the material.</li></ul><p>No card details or payment information are collected on this page.</p></div></Section>
     <ServiceLinks />

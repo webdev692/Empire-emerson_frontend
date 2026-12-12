@@ -7,6 +7,7 @@ import { contactMailboxes } from './public-intake';
 import { captureCampaign, getCampaign, measurementAllowed, setMeasurementConsent, trackCommercial } from './commercial-attribution';
 import { commercialOfferRegistry } from './commercial-catalog';
 import { getInquiryOffer } from './commercial-offer-registry.mjs';
+import { newsletterDisplayName } from './resource-directory';
 import './commercial.css';
 
 const endpoint = '/.netlify/functions/commercial-intake';
@@ -57,6 +58,7 @@ export function CommercialPrivacyControls() {
   return <aside className="commercial-privacy" aria-label="Measurement preferences"><div className="modern-wrap"><details><summary>Privacy and measurement preferences</summary><p className="modern-small">Optional campaign measurement helps us understand which resources lead to inquiries. It is off unless you allow it. Campaign labels stay in this browser session and accompany a commercial inquiry only with your permission. No advertising trackers are loaded.</p><div className="modern-actions"><button type="button" onClick={() => choose(true)} aria-pressed={allowed}>Allow campaign measurement</button><button type="button" onClick={() => choose(false)} aria-pressed={!allowed}>Keep measurement off</button><a href="/commercial-privacy">Commercial information handling</a></div><p className="modern-small" role="status">{changed ? (allowed ? 'Optional measurement is on.' : 'Optional measurement is off. Saved campaign labels were cleared. Browser privacy signals take priority.') : 'You can change this preference at any time.'}</p></details></div></aside>;
 }
 function Inquiry({ entity, newsletter = false }: { entity: PublicEntity; newsletter?: boolean }) {
+  const newsletterName = newsletterDisplayName();
   const { config, failed } = useConfiguration();
   const [selectedService, setService] = useState<string | null>(null);
   const search = useSyncExternalStore(subscribeBrowser, () => location.search, () => '');
@@ -97,7 +99,7 @@ function Inquiry({ entity, newsletter = false }: { entity: PublicEntity; newslet
     } catch (error) { setResult(error instanceof Error ? error.message : 'We could not confirm receipt. Please try again.'); }
     finally { setBusy(false); requestAnimationFrame(() => resultElement.current?.focus()); }
   }
-  return <><PublicHero eyebrow={newsletter ? 'Stay connected' : 'Start a conversation'} title={newsletter ? 'Ideas and resources, with your permission.' : 'Tell us what you want to accomplish.'} description={newsletter ? 'Request updates about professional resources, classes and opportunities across the Emerson companies.' : 'Share the goal, audience and timing of your project. We will help identify the right service and discuss scope before any commitment.'} /><Section>
+  return <><PublicHero eyebrow={newsletter ? newsletterName || 'Stay connected' : 'Start a conversation'} title={newsletter ? 'Ideas and resources, with your permission.' : 'Tell us what you want to accomplish.'} description={newsletter ? 'Request updates about professional resources, classes and opportunities across the Emerson companies.' : 'Share the goal, audience and timing of your project. We will help identify the right service and discuss scope before any commitment.'} /><Section>
     <div className="modern-prose"><p>For class registration, use <a href="/classes">Classes & workshops</a>. Internship applications and student records use their existing program channels. Please do not include résumés, student details, health information, financial account numbers or other sensitive documents here.</p></div>
     {offer && <p className="commercial-notice">Selected service: <strong>{offer.title}</strong>. Scope and availability will be confirmed before any agreement.</p>}
     {requestedOffer && !offer && <p className="commercial-notice">This offer is not currently available for online selection. You can send a general service inquiry below.</p>}

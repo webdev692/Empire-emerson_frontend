@@ -102,7 +102,7 @@ test('TEE has scoped deliverables, accessible FAQs and a local planning aid; TEA
       assert.match(html, /Request a project quote/);
     }
     assert.match(tee, /not submitted or stored/);
-    assert.match(tea, /qualifications, jurisdiction and professional scope/);
+    assert.match(tea, /Paid tax preparation is not offered through this website/);
     assert.match(tea, /final legal contracting entity/);
     assert.ok(!tea.includes('studio-goal'));
   } finally { await server.close(); }

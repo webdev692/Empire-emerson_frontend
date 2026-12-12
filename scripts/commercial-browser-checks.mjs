@@ -203,7 +203,8 @@ try {
           assert.equal(await page.locator('.commercial-form button[type="submit"]').isEnabled(), false);
         }
         await visit(page, site.base + '/consultation');
-        assert.equal(await page.getByText('A team member will help arrange a suitable time.', { exact: true }).count(), 5);
+        assert.equal(await page.getByText('A team member will help arrange a suitable time.', { exact: true }).count(), 4);
+        assert.equal(await page.getByText('Instructor capacity is pending. You can request a planning conversation; no training time is reserved.', { exact: true }).count(), 1);
         assert.equal(await page.getByRole('link', { name: 'Request a consultation', exact: true }).count(), 5);
       });
       if (label === 'desktop') await check(`${site.entity} verified social brand destinations`, async () => {
@@ -286,6 +287,48 @@ try {
     });
   }
   const first = running[0];
+  for (const site of running) await check(`${site.entity} planning directory and independent newsletter consent`, async () => {
+    const context = await contextFor(site.base, { width: 390, height: 844 });
+    try {
+      const page = await context.newPage(); const received = await mockIntake(page);
+      await visit(page, site.base + '/resource-marketplace#resource-directory');
+      await page.getByText(/No provider listings or affiliate links are active in this directory/).waitFor();
+      assert.equal(await page.locator('#resource-directory a[href^="https:"]').count(), 0);
+      assert.equal(await page.locator('#resource-membership [data-membership-status="concept-only"]').count(), 1);
+      assert.equal(await page.locator('#resource-membership input, #resource-membership button, #resource-membership form').count(), 0);
+      assert.equal(await page.locator('#resource-directory a[href="/resources"]').count(), 1);
+      await assertNoOverflow(page); await axe(page);
+      await page.screenshot({ path: resolve(evidence, `${site.entity}-mobile-resource-planning.png`), fullPage: true });
+      await page.locator('#resource-membership').getByRole('link', { name: 'Request optional newsletter updates', exact: true }).click();
+      await page.getByRole('heading', { name: 'Ideas and resources, with your permission.', exact: true }).waitFor();
+      await page.locator('[name="email"]').fill('synthetic-resource-reader@example.invalid');
+      await page.getByRole('button', { name: 'Request newsletter updates', exact: true }).click();
+      assert.equal(received.length, 0, 'Resource interest never implies newsletter consent');
+      await page.locator('[name="newsletterConsent"]').check();
+      await page.getByText('Choose newsletter brands and topics', { exact: true }).click();
+      await page.locator(`[name="newsletterBrand"][value="${site.entity}"]`).check();
+      await page.locator('[name="newsletterTopic"][value="digital-resources"]').check();
+      await page.getByRole('button', { name: 'Request newsletter updates', exact: true }).click();
+      await page.getByText(/Sandbox test received/).waitFor();
+      assert.equal(received.length, 1);
+      assert.equal(received[0].kind, 'newsletter');
+      assert.equal(received[0].newsletterConsent, true);
+      assert.equal(received[0].contactConsent, false);
+      assert.deepEqual(received[0].preferences, { brands: [site.entity], topics: ['digital-resources'] });
+      return { publicProviderListings: 0, membership: 'Concept only', newsletter: 'MOCKED explicit consent; no subscription activated' };
+    } finally { await context.close(); }
+  });
+  for (const width of [1440,390,320]) for (const path of ['/tax-preparation','/services-pricing']) await check(`TEA education guard ${path} at ${width}px`, async()=>{
+    const site=running.find(item=>item.entity==='TEA');const context=await contextFor(site.base,{width,height:1000});
+    try {const page=await context.newPage();await visit(page,site.base+path);await assertNoOverflow(page);await axe(page);
+      const body=await page.locator('main').innerText();assert.doesNotMatch(body,/arranging paid preparation|published planning estimates|Ask about tax preparation/i);
+      assert.equal(await page.locator('main a[href*="The_Emerson_Agency_Customer_Service_and_Pricing_Guide.pdf"]').count(),0);
+      assert.ok(await page.locator('main a[href="https://www.irs.gov/e-file-do-your-taxes-for-free"]').count());
+      if(path==='/tax-preparation')assert.match(body,/Paid tax preparation is not offered through this website/);
+      else {assert.ok(await page.locator('main a[href="/classes"]').count());assert.match(body,/fee waivers/);}
+      await page.screenshot({path:resolve(evidence,`TEA-${width}-${path.slice(1)}.png`),fullPage:true});
+    }finally{await context.close();}
+  });
   for (const width of [1440, 390, 320]) await check(`EPDG canonical institutional planning at ${width}px`, async () => {
     const site = running.find(item => item.entity === 'EPDG');
     const context = await contextFor(site.base, { width, height: 1000 });
@@ -329,9 +372,10 @@ try {
       assert.deepEqual(received[0], { action: 'claim', token: claimToken });
       assert.equal(downloads.length, 0, 'Claim alone cannot download a file');
       await assertNoOverflow(page); await axe(page);
-      const downloadEvent = page.waitForEvent('download');
-      await page.getByRole('button', { name: 'Download resource: Synthetic authorized resource', exact: true }).click();
-      const download = await downloadEvent;
+      const [download] = await Promise.all([
+        page.waitForEvent('download'),
+        page.getByRole('button', { name: /^Download resource.*Synthetic authorized resource$/ }).click(),
+      ]);
       assert.equal(download.suggestedFilename(), 'synthetic-resource.pdf');
       await page.getByText(/authorized resource was delivered to your browser/).waitFor();
       assert.deepEqual(received[1], { action: 'download', token: downloadToken, productId: 'SYNTHETIC-PDF', version: '1.0.0' });
@@ -497,7 +541,7 @@ finally {
   if (browser) await browser.close();
   await Promise.all(servers.map(server => new Promise(done => server.close(done))));
   const git = args => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8' }).trim();
-  const report = { observedAt: new Date().toISOString(), revision: git(['rev-parse', 'HEAD']), workingTreeDirty: Boolean(git(['status', '--porcelain'])), node: process.version, artifactIndexSha256: assetHashes, scope: 'Local built pages. Functional form and booking integrations explicitly mocked. All external network blocked. No production submissions, logins or payments.', result: failures.length ? 'FAIL' : 'PASS', observations, failures };
+  const report = { observedAt: new Date().toISOString(), revision: git(['rev-parse', 'HEAD']), workingTreeDirty: Boolean(git(['status', '--porcelain'])), node: process.version, artifactIndexSha256: assetHashes, scope: 'Local built pages. Functional form, booking, newsletter and resource integration cases explicitly mocked. All external network blocked. No production submissions, logins, private downloads or payments.', result: failures.length ? 'FAIL' : 'PASS', observations, failures };
   writeFileSync(resolve(evidence, 'browser-results.json'), JSON.stringify(report, null, 2) + '\n');
   console.log(`${report.result}: ${observations.length} passing groups; ${failures.length} failures. Evidence: ${evidence}`);
   process.exitCode = failures.length ? 1 : 0;

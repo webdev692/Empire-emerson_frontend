@@ -48,7 +48,7 @@ test('class availability, pricing gaps and retained topics are explicit without 
  for(const row of catalog.classes){assert.equal(row.entity,'TEE');assert.ok(row.title&&row.description&&row.audience&&row.disclaimer);assert.equal(row.sourceDate,null);assert.equal(row.availability,'Dates, capacity and registration not confirmed.');assert.ok(!('spotsTaken' in row));assert.ok(!('schedule' in row));}
  assert.doesNotMatch(JSON.stringify(catalog),/Internal use|Internal Curriculum|compensation|revenue.share|staff instructions|answer.key|drive\.google|forms\.gle|Instructor Guide|NotebookLM/i);
 });
-test('rendered company catalogs isolate ownership, expose estimates and preserve free internships',async()=>{
+test('rendered catalogs preserve source ownership and free internships while Agency legacy offers stay unpublished',async()=>{
  const server=await createServer({root,configFile:false,plugins:[react()],optimizeDeps:{noDiscovery:true,include:[]},define:{'import.meta.env.DEV':'true','import.meta.env.BASE_URL':'"/"'},server:{middlewareMode:true,watch:null,hmr:false},appType:'custom'});
  try{
   const {default:Services}=await server.ssrLoadModule('/shared/ServicesPricing.tsx');
@@ -56,14 +56,19 @@ test('rendered company catalogs isolate ownership, expose estimates and preserve
   const {serviceInquiryHref,isServiceInquiryHref}=await server.ssrLoadModule('/shared/service-inquiry.ts');
   for(const entity of ['TEE','TEA','EPDG']){
    const html=renderToStaticMarkup(createElement(Services,{entity}));
-   assert.equal((html.match(/class="cp-card sp-service"/g)||[]).length,{TEE:5,TEA:14,EPDG:17}[entity]);
-   for(const service of catalog.services) assert.equal(html.includes(`id="${service.id}"`),service.entity===entity);
-   assert.match(html,/Planning estimates/);assert.match(html,/Registration|registration/);
+   assert.equal((html.match(/class="cp-card sp-service"/g)||[]).length,{TEE:5,TEA:0,EPDG:17}[entity]);
+   for(const service of catalog.services) assert.equal(html.includes(`id="${service.id}"`),entity !== 'TEA' && service.entity===entity);
+   if(entity === 'TEA') {
+    assert.match(html,/Current service availability/);
+    assert.match(html,/Paid tax preparation is not offered through this website/);
+    assert.doesNotMatch(html,/Request a service by email|Guide price|\$\d/);
+   } else assert.match(html,/Planning estimates/);
+   assert.match(html,/Registration|registration/);
    const guide=catalog.guides.find(row=>row.entity===entity);
    assert.ok(guide);assert.match(guide.href,/^\/guides\/[A-Za-z0-9_]+\.pdf$/);
    const guideLinks=[...html.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>/g)].filter(match=>match[1]===guide.href);
-   assert.equal(guideLinks.length,2,'the public guide retains separate read and download links');
-   assert.ok(guideLinks.some(match=>match[0].includes(`download="${guide.filename}"`)),'the guide download stays on the approved public PDF');
+   assert.equal(guideLinks.length,entity === 'TEA' ? 0 : 2,'Agency historical guide promotion is held; other guides retain read and download links');
+   if(entity !== 'TEA') assert.ok(guideLinks.some(match=>match[0].includes(`download="${guide.filename}"`)),'the guide download stays on the approved public PDF');
    assert.doesNotMatch(html,/https?:\/\/(?:drive\.google\.com|docs\.google\.com\/document|accounts\.google\.com)/i);
    const id=catalog.services.find(row=>row.entity===entity).id;
    const url=serviceInquiryHref(entity,id);assert.ok(isServiceInquiryHref(url,entity));assert.ok(!url.includes('+'));assert.ok(url.includes('%20'));

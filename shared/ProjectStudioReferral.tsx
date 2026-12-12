@@ -30,8 +30,8 @@ export default function ProjectStudioReferral() {
         <article className="ps-referral-pathway">
           <p className="ps-eyebrow"><span aria-hidden="true">01 · </span>Agency services</p>
           <h3>Financial and Specialist Services</h3>
-          <p>Start with the Agency’s approved information for <a href={localHref('/tax-preparation')}>tax preparation</a>, <a href={localHref('/insurance')}>insurance education</a> and <a href={localHref('/financial-coaching')}>financial coaching</a>. Current qualifications, jurisdiction and professional scope must be confirmed for the particular service.</p>
-          <a className="ps-text-link" href={localHref('/services-pricing')}>Explore Agency services and pricing <span aria-hidden="true">→</span></a>
+          <p>Start with the Agency’s educational information for <a href={localHref('/tax-preparation')}>tax document readiness</a>, <a href={localHref('/insurance')}>insurance education</a> and <a href={localHref('/financial-coaching')}>financial coaching</a>. Paid tax preparation is not offered through this website.</p>
+          <a className="ps-text-link" href={localHref('/services-pricing')}>Explore Agency education and access <span aria-hidden="true">→</span></a>
         </article>
         <article className="ps-referral-pathway">
           <p className="ps-eyebrow"><span aria-hidden="true">02 · </span>Project Studio at TEE</p>

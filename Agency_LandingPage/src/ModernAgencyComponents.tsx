@@ -2,12 +2,11 @@ import { useState } from 'react';
 import { InquiryPanel } from '../../shared/PublicDesignSystem';
 import { ImageCard, ImageCardGrid } from '../../shared/EditorialDesign';
 import { mediaAsset } from '../../shared/public-media';
-import catalog from '../../shared/services-catalog.public.json';
+import AgencyServiceAvailability from '../../shared/AgencyServiceAvailability';
 import { contactMailboxes } from '../../shared/public-intake';
-const pricingGuide = '/guides/The_Emerson_Agency_Customer_Service_and_Pricing_Guide.pdf';
 const inquiryHref = `mailto:${contactMailboxes.sales}?subject=The%20Emerson%20Agency%20service%20inquiry&body=I%20would%20like%20information%20about%3A%20%0A%0AMy%20general%20goal%3A%20%0A%0APlease%20do%20not%20include%20tax%20returns%2C%20account%20numbers%2C%20identity%20documents%20or%20other%20sensitive%20records.`;
 const serviceFamilies = [
-  { number: '01', assetId: 'tea-organized-records', title: 'Tax preparation', path: '/tax-preparation', text: 'Document readiness, tax preparation inquiries, and clear next steps for individuals and small businesses.' },
+  { number: '01', assetId: 'tea-organized-records', title: 'Tax document readiness', path: '/tax-preparation', text: 'Organize your questions and find official free-filing resources for individuals and households.' },
   { number: '02', assetId: 'tea-important-documents', title: 'Insurance education', path: '/insurance', text: 'Understand policy language, organize questions, and learn what to verify before choosing professional insurance services.' },
   { number: '03', assetId: 'tea-questions-notebook', title: 'Financial coaching', path: '/financial-coaching', text: 'Make space for practical conversations about household organization, financial habits, credit, and debt.' },
   { number: '04', assetId: 'tea-expense-folders', title: 'Small business services', path: '/small-business', text: 'Bring structure to business records, financial administration, and the next steps of entrepreneurship.' },
@@ -17,18 +16,7 @@ export function ServicesOverview() {
   return <ImageCardGrid columns={4}>{serviceFamilies.map(service => <ImageCard key={service.path} asset={mediaAsset(service.assetId)} title={service.title} href={service.path} label="Explore service" kicker={service.number}><p>{service.text}</p></ImageCard>)}</ImageCardGrid>;
 }
 
-export function ServiceEstimates({ ids }: { ids: string[] }) {
-  const services = catalog.services.filter(service => ids.includes(service.id));
-  return <div className="agency-estimates">
-    <p className="agency-source-note">Planning estimates from the customer service guide prepared May 2026. Final scope, current availability, and price must be confirmed before work begins. The guide uses the $ symbol without specifying a currency code.</p>
-    <div className="agency-table-scroll" role="region" aria-label="Service planning estimates" tabIndex={0}>
-      <table><caption>Published service estimates and access conditions</caption><thead><tr><th scope="col">Service</th><th scope="col">Planning estimate</th><th scope="col">Access conditions</th></tr></thead><tbody>
-        {services.map(service => <tr key={service.id}><th scope="row">{service.name}</th><td><ul>{service.options.map(option => <li key={option.label}>{option.label}: <strong>{option.price}</strong></li>)}</ul></td><td>{service.access}</td></tr>)}
-      </tbody></table>
-    </div>
-    <p><a className="modern-inline-link" href={pricingGuide}>Read the complete May 2026 service and pricing guide (PDF)</a></p>
-  </div>;
-}
+export function ServiceAvailability() { return <AgencyServiceAvailability />; }
 
 export function ContactPanel({ title = 'Start with a conversation.' }: { title?: string }) {
   return <InquiryPanel title={title}>

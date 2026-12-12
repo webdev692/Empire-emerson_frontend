@@ -16,11 +16,11 @@ import { createSocialPages } from './SocialDirectory';
 
 /** Retains approved resource and learning records while replacing their surrounding presentation. */
 export function createPublicPages(entity: PublicEntity, modernPages: PublicPage[], resourceSupplement?: ReactNode): PublicPage[] {
-  const legacy = (path: string, title: string, description: string): PublicPage => ({ path, title, description, content: <div className="modern-legacy">{entity === 'TEA' && path === '/services-pricing' && <aside className="modern-wrap modern-prose"><h2>Service scope and availability</h2><p>These guide options are planning references. Insurance product recommendations, placement and availability are not confirmed here; any regulated service requires current license and jurisdiction verification. Sponsored or partner-delivered sessions require a separately confirmed arrangement.</p></aside>}<CompanyPlatform entity={entity} embedded routePath={path} resourcesSupplement={path === '/resources' ? resourceSupplement : undefined} /></div> });
+  const legacy = (path: string, title: string, description: string): PublicPage => ({ path, title, description, content: <div className="modern-legacy"><CompanyPlatform entity={entity} embedded routePath={path} resourcesSupplement={path === '/resources' ? resourceSupplement : undefined} /></div> });
   const pages: PublicPage[] = [
     legacy('/resources', 'Resource Library', 'Browse the Emerson resource library with searchable provider information, source links, eligibility and access conditions.'),
     legacy('/classes', 'Classes & Workshops', 'Explore 21 weekly Emerson classes with exact weekday schedules in Eastern Time, free admission or $10/$20 sessions, and class-specific Eventbrite registration.'),
-    legacy('/services-pricing', 'Services & Pricing', 'Review approved Emerson service descriptions, estimated prices, access conditions and appropriate inquiry routes.'),
+    legacy('/services-pricing', entity === 'TEA' ? 'Educational Services & Access' : 'Services & Pricing', entity === 'TEA' ? 'Find Agency educational resources, official free-filing information and existing class access. Paid tax preparation is not offered through this website.' : 'Review approved Emerson service descriptions, estimated prices, access conditions and appropriate inquiry routes.'),
     legacy('/learn', 'Guided Learning', 'Explore practical Emerson learning resources, source-literacy exercises and independent learning activities.'),
     legacy('/programs', 'Programs & Opportunities', 'Explore Emerson learning programs and confirm participation conditions before applying.'),
     legacy('/coverage', 'Resource Coverage', 'Understand the scope and source verification of the Emerson public resource collection.'),
