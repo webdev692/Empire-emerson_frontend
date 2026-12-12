@@ -63,7 +63,9 @@ Built `release-build.json` manifests include a separate `commercial_development`
 
 ## Verification record
 
-Final source revision, preview receipts and test totals are appended after verification. Initial checks passed the existing public regressions, all three builds/lint/smoke, semantic HTML/link checks and artifact-integrity scans. Initial failures were new-component lint issues (corrected) and historical exact route/portrait counts (updated to explicitly allow the new development scope while preserving the baseline). Eight server/attribution security cases pass. Browser acceptance uses local built sites and distinctly labeled mocked success responses; that must not be represented as live CRM/booking/payment-provider testing.
+Final tested/deployed source is `7a88dffedc4fb17a3654243871d6cb4a780a89ec`: all 17 verification groups, 135 public/security/social tests and 126 browser groups passed. All three build/lint/smoke paths, 272 rendered routes and artifact-integrity scans passed. Hosted verification passed all 45 new draft pages and 21 additional checks including exact source manifests, disabled intake and noindex headers. Public draft deployment IDs are `6b1da17f03849593e6f03103`, `6b1da1950f15ac4ebceb2eb7` and `6b1da1a6357e99607d28634f`; immutable preview URLs and production-preservation readbacks are recorded in `docs/OVERNIGHT_FULL_STACK_RELEASE.md`. Later documentation-only receipt commits do not change these tested artifacts.
+
+Initial failures were new-component lint issues (corrected) and historical exact route/portrait counts (updated to explicitly allow the new development scope while preserving the baseline). Browser acceptance uses local built sites and distinctly labeled mocked success responses; that must not be represented as live CRM/booking/payment-provider testing. Hosted empty commercial requests were rejected while collection was disabled; no real customer record, booking, newsletter or payment was created.
 
 ## Required configuration and deployment procedure
 

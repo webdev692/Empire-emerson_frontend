@@ -1070,3 +1070,19 @@ The full public-safe record is [CLASS_CATALOG_PUBLICATION_2026-12-06.md](CLASS_C
 The user authorized non-destructive development against the preliminary 2027 strategy while Work mode completes its brand/account audit. Dedicated frontend branch `codex/emerson-james-commercial-2027` extends the three public sites through existing shared components. The educational portal, application destinations, class schedule, research exports and approved branding are preserved. The CRM commercial intake/pipeline implementation is in its separate repository and must preserve the existing approval and HR-access boundaries.
 
 See `docs/COMMERCIAL_2027_IMPLEMENTATION.md`, `docs/COMMERCIAL_2027_CONFIGURATION.md` and `docs/COMMERCIAL_2027_SCOPE.json` for scope, status, configuration, tests, preview receipts and release procedure. Marketplace products and payment activation are not claimed complete; newsletters are pending requests, booking links require actual approved events, and end-to-end collection requires an isolated CRM database and reviewed configuration. No production publication, migration, live customer submission, message, booking or payment is authorized by this entry. Keep `[skip netlify]` in commits and use only explicit draft deployments during review; preserve the protected portal lock.
+
+### December 12 review-preview receipt
+
+Tested frontend source `7a88dffedc4fb17a3654243871d6cb4a780a89ec` passed all 17 local check groups, 135 regression/security/social tests, all three build/lint/smoke paths, 272 rendered-route checks and 126 browser groups with zero failures. Desktop axe audits, mobile/320px layouts, navigation, classes, waivers, research, internship boundaries, consent, attribution and six verified company social links passed. Functional form/booking browser responses were explicitly mocked; no real registration or customer submission was made.
+
+| Public project | Immutable draft preview | Deployment |
+| --- | --- | --- |
+| theemerson | https://6b1da17f03849593e6f03103--theemerson.netlify.app/professional-services | `6b1da17f03849593e6f03103` |
+| emersonagency | https://6b1da1950f15ac4ebceb2eb7--emersonagency.netlify.app/professional-services | `6b1da1950f15ac4ebceb2eb7` |
+| emersonprofessionaldevelopment | https://6b1da1a6357e99607d28634f--emersonprofessionaldevelopment.netlify.app/professional-services | `6b1da1a6357e99607d28634f` |
+
+Each deployment is ready in `deploy-preview` context with no production publication, database migration or source zip. Deploy-only settings disable commercial intake and commercial privacy approval. Hosted verification passed all 45 new pages, `noindex` headers, exact source manifests and 21 additional checks including disabled intake, empty/cross-origin rejection and true 404s. All five production deploy IDs remained unchanged; the EPDG portal remains locked with team SSO for all deployments.
+
+The separate CRM draft is `6b1da05901782f08e622dd06` from source `7b29af412438ee2dc84bb52cf13828c4ce2955ba`, with database and intake explicitly disabled. Existing SSO returns 401 to anonymous page/API requests. No migration was uploaded or run. Provider persistence, newsletter delivery, actual booking events, analytics collection and payment/fulfillment integrations remain gated as documented. Production publication requires a separate review. Recovery remains disable intake and deploy a reviewed fix-forward source change; retain additive tables and audit history.
+
+This additive documentation receipt does not change the tested code or publish a new build. The deployed source revisions above remain the review candidates; `[skip netlify]` prevents a documentation push from triggering publication.
