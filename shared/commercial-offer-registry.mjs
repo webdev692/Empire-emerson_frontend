@@ -5,7 +5,7 @@ const offerStatuses = ['draft', 'hold', 'inquiry-only', 'approved'];
 const priceKinds = ['fixed', 'from', 'recurring', 'quote', 'free', 'commission'];
 const intervals = [null, 'month', 'year', 'session', 'hour', 'participant'];
 const revenueTypes = ['non_revenue', 'proposed_external_order', 'direct_service', 'sponsorship', 'bundle', 'quote_only', 'license', 'referral', 'affiliate', 'alias', 'existing_registration', 'digital_product'];
-const idPattern = /^[A-Z][A-Z0-9]{0,7}-[A-Z0-9]{2,16}-[0-9]{2,4}$/;
+const idPattern = /^(?:[A-Z][A-Z0-9]{0,7}-[A-Z0-9]{2,16}|F-[HDP])-[0-9]{2,4}$/;
 const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const text = (value, max) => typeof value === 'string' && value.trim() === value && value.length > 0 && value.length <= max && !/[\u0000-\u0008\u000b\u000c\u000e-\u001f<>]/u.test(value);
 const keys = (value, expected) => record(value) && Object.keys(value).every(key => expected.includes(key)) && expected.every(key => Object.hasOwn(value, key));

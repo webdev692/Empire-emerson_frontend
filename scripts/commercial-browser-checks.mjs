@@ -286,6 +286,74 @@ try {
     });
   }
   const first = running[0];
+  for (const width of [1440, 390, 320]) await check(`EPDG canonical institutional planning at ${width}px`, async () => {
+    const site = running.find(item => item.entity === 'EPDG');
+    const context = await contextFor(site.base, { width, height: 1000 });
+    try {
+      const page = await context.newPage();
+      await visit(page, site.base + '/professional-training?utm_source=synthetic&utm_campaign=institutional-planning');
+      assert.equal(await page.locator('[data-instructor-capacity="unconfirmed"]').count(), 1);
+      assert.equal(await page.locator('[data-offer-id]').count(), 0, 'Draft institutional services must remain withheld');
+      await page.getByText(/21 weekly classes totaling 31.5 teaching hours/).waitFor();
+      await assertNoOverflow(page); await axe(page);
+      await page.screenshot({ path: resolve(evidence, `EPDG-${width}-professional-training.png`), fullPage: true });
+      await chooseMeasurement(page, true);
+      await page.reload({ waitUntil: 'networkidle' });
+      assert.ok((await page.evaluate(() => window.__commercialEvents)).some(item => item.event === 'service_view' && item.service === 'institutional-training'));
+      await page.getByRole('link', { name: 'Start an institutional planning inquiry', exact: true }).click();
+      await page.waitForURL('**/commercial-inquiry?service=institutional-training');
+      assert.equal(await page.locator('[name="service"]').inputValue(), 'institutional-training');
+      assert.equal((await page.evaluate(key => JSON.parse(sessionStorage.getItem(key)), campaignStorage)).landing_path, '/professional-training');
+      return { capacity: 'Unconfirmed; planning only', draftCards: 0 };
+    } finally { await context.close(); }
+  });
+  for (const site of running) await check(`${site.entity} resource capability explicit claim and authorized download (mocked)`, async () => {
+    const context = await contextFor(site.base, { width: 390, height: 844 });
+    try {
+      const page = await context.newPage(); const received = []; const downloads = [];
+      const claimToken = 'c'.repeat(43), downloadToken = 'd'.repeat(43);
+      page.on('download', item => downloads.push(item));
+      await page.route('**/.netlify/functions/commercial-products', async route => {
+        const body = route.request().postDataJSON(); received.push(body);
+        assert.equal(route.request().method(), 'POST');
+        assert.ok(!route.request().url().includes(claimToken) && !route.request().url().includes(downloadToken));
+        if (body.action === 'claim') return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Cache-Control': 'no-store' }, body: JSON.stringify({ ok: true, status: 'ready', downloads: [{ productId: 'SYNTHETIC-PDF', version: '1.0.0', title: 'Synthetic authorized resource', token: downloadToken, expiresAt: '2099-01-01T00:00:00.000Z' }] }) });
+        return route.fulfill({ status: 200, contentType: 'application/pdf', headers: { 'Content-Disposition': 'attachment; filename="synthetic-resource.pdf"', 'Cache-Control': 'no-store' }, body: '%PDF-1.7\nSynthetic browser fixture only.' });
+      });
+      await visit(page, site.base + `/resource-marketplace#token=${claimToken}`);
+      await page.waitForFunction(() => location.hash === '');
+      assert.equal(received.length, 0); assert.equal(downloads.length, 0);
+      await assertNoOverflow(page); await axe(page);
+      await page.getByRole('button', { name: 'Check resource access', exact: true }).click();
+      await page.getByText(/Access was verified for the resources below/).waitFor();
+      assert.deepEqual(received[0], { action: 'claim', token: claimToken });
+      assert.equal(downloads.length, 0, 'Claim alone cannot download a file');
+      await assertNoOverflow(page); await axe(page);
+      const downloadEvent = page.waitForEvent('download');
+      await page.getByRole('button', { name: 'Download resource: Synthetic authorized resource', exact: true }).click();
+      const download = await downloadEvent;
+      assert.equal(download.suggestedFilename(), 'synthetic-resource.pdf');
+      await page.getByText(/authorized resource was delivered to your browser/).waitFor();
+      assert.deepEqual(received[1], { action: 'download', token: downloadToken, productId: 'SYNTHETIC-PDF', version: '1.0.0' });
+      assert.equal(await page.evaluate(tokens => tokens.some(value => JSON.stringify({ local: { ...localStorage }, session: { ...sessionStorage }, events: window.__commercialEvents, html: document.documentElement.outerHTML }).includes(value)), [claimToken, downloadToken]), false);
+      await page.screenshot({ path: resolve(evidence, `${site.entity}-mobile-resource-access-synthetic.png`), fullPage: true });
+      return { integration: 'MOCKED; fictional PDF only; no real purchase, entitlement or private asset', explicitActions: 2 };
+    } finally { await context.close(); }
+  });
+  await check('Resource access failures never claim delivery or expose download controls', async () => {
+    const context = await contextFor(first.base, { width: 320, height: 844 });
+    try {
+      const page = await context.newPage(); let downloads = 0;
+      page.on('download', () => downloads++);
+      await page.route('**/.netlify/functions/commercial-products', route => route.fulfill({ status: 403, contentType: 'application/json', body: JSON.stringify({ error: 'Synthetic expired or revoked access' }) }));
+      await visit(page, first.base + `/resource-marketplace#token=${'x'.repeat(43)}`);
+      await page.getByRole('button', { name: 'Check resource access', exact: true }).click();
+      await page.getByText(/Access could not be confirmed/).waitFor();
+      assert.equal(await page.getByRole('button', { name: /^Download resource/ }).count(), 0);
+      assert.equal(downloads, 0); await assertNoOverflow(page); await axe(page);
+      return { integration: 'MOCKED; expired/revoked response never delivers a resource' };
+    } finally { await context.close(); }
+  });
   await check('Mocked five manual consultation requests preserve time zone without booking', async () => {
     const context = await contextFor(first.base, { width: 390, height: 844 });
     try {

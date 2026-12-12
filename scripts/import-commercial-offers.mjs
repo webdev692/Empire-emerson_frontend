@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { projectOfferRegistry, validateOfferRegistry } from '../shared/commercial-offer-registry.mjs';
 import { adaptOriginalRegistry } from './commercial-source-adapter.mjs';
+import { adaptProductRegistry, validatePrivateProductMetadata } from './commercial-product-source-adapter.mjs';
 
 export const expectedCommercialSources = Object.freeze([
   { fileName: 'Helena_Batch_A_Offer_Registry.json', ownerBrand: 'HELENA', expectedOffers: 24, sourceVersion: '2026-12-12-batch-a-draft' },
@@ -11,11 +12,12 @@ export const expectedCommercialSources = Object.freeze([
   { fileName: 'Emerson_Empire_Batch_C_Offer_Registry.json', ownerBrand: 'TEE', expectedOffers: 20, sourceVersion: '2026-12-12-batch-c-draft' },
   { fileName: 'Emerson_Agency_Batch_D_Offer_Registry.json', ownerBrand: 'TEA', expectedOffers: 24, sourceVersion: '2026-12-12-batch-d-draft' },
   { fileName: 'EPDG_Batch_E_Offer_Registry.json', ownerBrand: 'EPDG', expectedOffers: 24, sourceVersion: '2026-12-12-batch-e-draft' },
+  { fileName: 'Emerson_James_Batch_F_Product_Registry.json', ownerBrand: null, expectedOffers: 3, sourceVersion: '2026-12-12-batch-f-v0.9-owner-review', kind: 'product-assets' },
 ]);
 const digest = value => createHash('sha256').update(value).digest('hex');
 
 /**
- * Imports canonical fixtures or the exact five reviewed original source formats.
+ * Imports canonical fixtures, five service registries and the private product registry.
  * Original source files are not copied into the repository or browser artifacts.
  * Changed formats or review gates stop for a reviewed adapter; raw sources remain private.
  */
@@ -27,24 +29,27 @@ export function importCommercialSources(sources, { expectedSources = expectedCom
   const offers = [];
   const readinessRecords = [];
   const sourceMetadata = [];
+  const productAssetRegistries = [];
   for (const expected of expectedSources) {
     const source = sources.find(item => item.fileName === expected.fileName);
     if (!source || typeof source.contents !== 'string') throw new Error(`Missing original source: ${expected.fileName}`);
     let parsed;
     try { parsed = JSON.parse(source.contents); } catch { throw new Error(`Invalid source JSON: ${expected.fileName}`); }
     let adapted;
-    if (parsed?.schemaVersion === 1 && Array.isArray(parsed.offers) && !expected.sourceVersion) adapted = { offers: parsed.offers, sourceVersion: 'canonical-fixture', sourceStatus: 'Explicit canonical flags', records: null };
+    if (expected.kind === 'product-assets') adapted = adaptProductRegistry(parsed, expected);
+    else if (parsed?.schemaVersion === 1 && Array.isArray(parsed.offers) && !expected.sourceVersion) adapted = { offers: parsed.offers, sourceVersion: 'canonical-fixture', sourceStatus: 'Explicit canonical flags', records: null };
     else adapted = adaptOriginalRegistry(parsed, expected);
     parsed = { offers: adapted.offers };
     if (parsed.offers.length !== expected.expectedOffers) throw new Error(`Source count mismatch: ${expected.fileName}`);
     const sha256 = digest(source.contents);
     for (const offer of parsed.offers) {
-      if (!offer || offer.ownerBrand !== expected.ownerBrand) throw new Error(`Source owner mismatch: ${expected.fileName}`);
+      if (!offer || (expected.ownerBrand !== null && offer.ownerBrand !== expected.ownerBrand)) throw new Error(`Source owner mismatch: ${expected.fileName}`);
       offers.push({ ...offer, source: { fileName: expected.fileName, sha256, recordId: offer.id } });
     }
     receipts.push({ fileName: expected.fileName, sha256, count: parsed.offers.length, sourceVersion: adapted.sourceVersion, sourceStatus: adapted.sourceStatus });
-    if (adapted.records) readinessRecords.push(...adapted.records.map(record => ({ fileName: expected.fileName, sha256, ownerBrand: expected.ownerBrand, ...record })));
+    if (adapted.records) readinessRecords.push(...adapted.records.map(record => ({ fileName: expected.fileName, sha256, ownerBrand: expected.ownerBrand ?? adapted.offers.find(offer => offer.id === record.id).ownerBrand, ...record })));
     if (adapted.metadata) sourceMetadata.push({ fileName: expected.fileName, sha256, ...adapted.metadata });
+    if (adapted.productMetadata) productAssetRegistries.push({ fileName: expected.fileName, sha256, newOfferIds: adapted.offers.map(offer => offer.id), ...adapted.productMetadata });
   }
   const owners = new Map(offers.map(offer => [offer.id, offer.ownerBrand]));
   for (const offer of offers) for (const component of offer.bundleComponents ?? []) if (component.deliveryBrand === null) component.deliveryBrand = owners.get(component.offerId) ?? null;
@@ -52,6 +57,7 @@ export function importCommercialSources(sources, { expectedSources = expectedCom
   const candidate = { schemaVersion: 1, registryVersion, offers };
   const validation = validateOfferRegistry(candidate, { expectedOfferCount: expectedSources.reduce((total, item) => total + item.expectedOffers, 0) });
   if (!validation.valid) throw new Error(`Registry validation failed: ${validation.errors.join('; ')}`);
+  const productAssetValidation = productAssetRegistries.map(metadata => ({ fileName: metadata.fileName, ...validatePrivateProductMetadata(metadata, offers, metadata.newOfferIds) }));
   const normalizationDiagnostics = sourceMetadata.flatMap(source => Object.entries(source.proposedLegacyAliases).map(([from, to]) => {
     const prior = offers.find(offer => offer.id === from), proposed = offers.find(offer => offer.id === to);
     if (!prior || !proposed || from === to) throw new Error('Proposed normalization reference is unresolved or self-referencing.');
@@ -71,7 +77,7 @@ export function importCommercialSources(sources, { expectedSources = expectedCom
       existingRegistrationReferenceCount: offers.filter(offer => offer.existingPublicCatalog).length,
       existingClassRouteCount: sourceMetadata.reduce((total, source) => total + source.existingClassRoutes.length, 0),
       checkoutEnabled: false, sourceReceipts: receipts,
-      readinessRecords, sourceMetadata, normalizationDiagnostics,
+      readinessRecords, sourceMetadata, normalizationDiagnostics, productAssetRegistries, productAssetValidation,
       notes: ['Source price numbers are converted exactly from USD to integer cents; scopes and exclusions are retained.', 'Source planning labels do not override owner-review public_status:draft.', 'Held/draft offers and bundles with withheld components are excluded.', 'Aliases resolve to their canonical offer and are not separate billable sales.', 'A bundle is one external sale; unspecified quantities and allocations remain unspecified.', 'Contracting entity keys do not establish legal ownership or tax treatment.'],
     },
   };

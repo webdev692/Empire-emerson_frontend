@@ -208,3 +208,56 @@ test('incomplete digital products remain withheld and cannot gain publication th
   item.publication.previewApproved = true;
   assert.equal(validateOfferRegistry(registry([item])).valid, false);
 });
+
+function syntheticProductSource() {
+  const identities = ['F-H-99', 'F-D-99', 'F-P-99', 'X-SYN-11', 'X-SYN-12', 'X-SYN-13'];
+  const names = ['Lyric Helena Emerson', 'Darin James', 'Emerson Professional Development Group', 'The Emerson Agency LLC', 'The Emerson Agency LLC', 'The Emerson Empire'];
+  const prices = [10, 20, 30, 0, 15, 120];
+  const products = identities.map((id, i) => ({ id, brand: names[i], title: 'Synthetic draft package', price: prices[i], slug: `synthetic-${i}`, audience: 'Synthetic review only', summary: 'Synthetic package fixture only.', upsell: identities[3], package: `Synthetic_${i}.zip`, hours: 1, format: 'PDF', release: 'Synthetic owner review', asset_status: 'owner_review_draft', public_status: 'draft', live_checkout_enabled: false, currency: 'USD', price_is_proposed: true, delivery: 'No release authorized', version: '0.9.0', asset_files: [{ filename: `Synthetic_${i}.pdf`, sha256: String(i).repeat(64), bytes: 100 }], proposed_license: 'Synthetic rights review', package_sha256: 'a'.repeat(64), package_bytes: 200 }));
+  products[5].asset_files.push(...[0, 1, 2, 4].flatMap(i => products[i].asset_files));
+  const offers = products.slice(0, 3).map(product => ({ id: product.id, name: product.title, category: 'Digital products', price_usd: product.price, billing: 'fixed', delivery_hours_estimate: 1, turnaround: 'Synthetic only', scope: product.summary, exclusions: 'No real deliverable.', status: 'hold', suggested_routing: product.brand, currency: 'USD', live_checkout_enabled: false, public_status: 'draft', cta: 'No action', price_is_proposed: true, revenue_type: 'proposed_external_order', component_offer_ids: [], related_offer_ids: [identities[3]], canonical_offer_id: null, release_gate: product.release, legal_contracting_entity: 'UNCONFIRMED', accounting_note: 'One synthetic external order' }));
+  return { version: 'synthetic-product-draft', status: 'Private product asset integration only; all new checkout disabled', seller_display_name: 'Synthetic source', legal_contracting_entity: 'UNCONFIRMED', routing_note: 'Synthetic only', offers, existing_offer_asset_mappings: identities.slice(3).map(id => ({ offer_id: id, asset_product: id, asset_status: 'owner_review_draft', preserve_previous_status: true, canonical_offer_id: id, live_checkout_enabled: false })), product_assets: products, bundle_rules: { [identities[5]]: { included_asset_offer_ids: [identities[0], identities[1], identities[2], identities[4]], record_one_external_order: true, standalone_license_not_automatic: true, proposed_organization_user_limit: 5, proposed_term_months: 12 } }, internal_only_materials: [{ offer_id: identities[5], filename: 'Synthetic_Internal_Only.pdf', status: 'storyboard_only_no_recording', public_status: 'hold', include_in_customer_download: false }], validation: { prior_unique_ids: 3, new_ids: 3, total_unique_ids: 6, asset_mappings_existing: 3, duplicate_ids: 0, all_existing_and_new_registry_references_resolve: true, note: 'Synthetic validation only' } };
+}
+function importSyntheticProducts(value = syntheticProductSource()) {
+  const previous = [offer('X-SYN-11', { ownerBrand: 'TEA', price: { currency: 'USD', kind: 'free', amountMinor: 0, interval: null, sourceText: 'Synthetic free resource' } }), offer('X-SYN-12', { ownerBrand: 'TEA', price: { currency: 'USD', kind: 'fixed', amountMinor: 1500, interval: null, sourceText: 'Synthetic price' } }), offer('X-SYN-13', { ownerBrand: 'TEE', price: { currency: 'USD', kind: 'fixed', amountMinor: 12000, interval: null, sourceText: 'Synthetic price' }, status: 'hold', publication: { previewApproved: false, publicApproved: false, checkoutApproved: false } })];
+  const sources = previous.map((item, i) => ({ fileName: `prior-${i}.json`, contents: JSON.stringify({ schemaVersion: 1, offers: [item] }) }));
+  const expectedSources = previous.map((item, i) => ({ fileName: `prior-${i}.json`, ownerBrand: item.ownerBrand, expectedOffers: 1 }));
+  sources.push({ fileName: 'product-synthetic.json', contents: JSON.stringify(value) });
+  expectedSources.push({ fileName: 'product-synthetic.json', ownerBrand: null, expectedOffers: 3, sourceVersion: value.version, kind: 'product-assets' });
+  return importCommercialSources(sources, { expectedSources });
+}
+
+test('product identifier extension accepts only the specific short F owner families', () => {
+  for (const id of ['F-H-99', 'F-D-99', 'F-P-99']) assert.equal(validateOfferRegistry(registry([offer(id)])).valid, true);
+  for (const id of ['F-X-99', 'H-H-99', 'F--99', 'F-H-9']) assert.equal(validateOfferRegistry(registry([offer(id)])).valid, false);
+});
+
+test('private product integration adds three held offers and attaches assets without promoting prior records', () => {
+  const source = syntheticProductSource(), before = clone(source), result = importSyntheticProducts(source);
+  assert.deepEqual(source, before);
+  assert.equal(result.report.uniqueOfferIds, 6);
+  assert.equal(result.report.productAssetValidation[0].products, 6);
+  assert.equal(result.report.productAssetValidation[0].existingAttachments, 3);
+  assert.equal(result.report.productAssetValidation[0].assetComponentReferences, 4);
+  assert.equal(result.report.productAssetValidation[0].previousOffersMutated, false);
+  assert.equal(result.privateRegistry.offers.filter(item => item.id.startsWith('F-')).every(item => item.status === 'hold'), true);
+  assert.equal(result.privateRegistry.offers.find(item => item.id === 'X-SYN-12').price.amountMinor, 1500);
+  assert.equal(JSON.stringify(result.registry).includes('Synthetic_'), false);
+  assert.equal(result.registry.offers.some(item => item.id.startsWith('F-')), false);
+  assert.deepEqual(result.privateRegistry.offers.find(item => item.id === 'X-SYN-13').bundleComponents, [], 'Asset composition must not rewrite the earlier offer graph');
+});
+
+test('private asset metadata rejects unsafe paths, invalid hashes, public release or source price drift', () => {
+  const malformedFile = syntheticProductSource();
+  malformedFile.product_assets[0].asset_files[0] = null;
+  assert.throws(() => importSyntheticProducts(malformedFile), /Product file hash, size or format is invalid/);
+  for (const change of [source => { source.product_assets[0].package = '../escape.zip'; }, source => { source.product_assets[0].asset_files[0].sha256 = 'invalid'; }, source => { source.product_assets[0].public_status = 'approved'; }, source => { source.offers[0].status = 'approved'; }, source => { source.existing_offer_asset_mappings[0].preserve_previous_status = false; }, source => { source.product_assets[4].price = 16; }]) {
+    const source = syntheticProductSource(); change(source); assert.throws(() => importSyntheticProducts(source));
+  }
+});
+
+test('included asset files and internal storyboards cannot create extra sales or customer downloads', () => {
+  for (const change of [source => { source.bundle_rules['X-SYN-13'].record_one_external_order = false; }, source => { source.bundle_rules['X-SYN-13'].standalone_license_not_automatic = false; }, source => { source.product_assets[5].asset_files.pop(); }, source => { source.internal_only_materials[0].include_in_customer_download = true; }, source => { source.internal_only_materials[0].filename = source.product_assets[0].asset_files[0].filename; }, source => { source.validation.total_unique_ids = 9; }]) {
+    const source = syntheticProductSource(); change(source); assert.throws(() => importSyntheticProducts(source));
+  }
+});
