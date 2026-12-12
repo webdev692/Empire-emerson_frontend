@@ -4,7 +4,7 @@ import logo from '../../assets/LogoAgency.png'
 const socials = [
   { Icon: Camera, label: 'Instagram', href: 'https://www.instagram.com/theemersonagency' },
   { Icon: BriefcaseBusiness, label: 'LinkedIn', href: 'https://www.linkedin.com/company/the-emerson-empire/' },
-  { Icon: Users, label: 'Facebook', href: 'https://www.facebook.com/share/1S3XPRXg21/?mibextid=wwXIfr' },
+  { Icon: Users, label: 'Facebook', href: 'https://www.facebook.com/profile.php?id=61589410794050' },
   { Icon: Music2, label: 'TikTok', href: 'https://www.tiktok.com/@theemersonempire' },
   { Icon: Mail, label: 'Email', href: 'mailto:admin@theemersonempire.info' },
 ]

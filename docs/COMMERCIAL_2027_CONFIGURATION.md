@@ -45,11 +45,11 @@ No live payment processor or card collection is activated. See the CRM commercia
 
 1. Build from the exact reviewed commit with pinned Node `22.23.1` and npm `11.17.0`; use `npm ci` without lockfile updates.
 2. Run `npm run check:public` and the browser harness. Validate all three apps and keep the educational portal out of deployment scope.
-3. Deploy a **draft** per app using its existing site ID, `--no-build --context deploy-preview`, explicit `--dir dist`, and `--functions netlify/functions`; never use `--prod` or `--prod-if-unlocked` during review.
+3. Deploy a **draft** per app using its existing site ID, `--no-build`, explicit `--dir dist`, and `--functions netlify/functions`; omit `--context` because it is incompatible with `--no-build`. Never use `--prod` or `--prod-if-unlocked` during review.
 4. The safe default has intake disabled. End-to-end provider testing requires an isolated CRM database, reviewed additive migration and sandbox-only secrets. Do not use production HR, applicant or student records as test data.
 5. Review the matching previews, public content, social accounts, data handling, retention, newsletter delivery and consultation event links. Reconcile Work mode's audit.
 6. Only after explicit production approval, deploy the CRM changes and verified non-destructive schema first, then the three marketing builds. Preserve all currently locked/access-controlled portal settings. Record exact commit/deploy IDs and compare published IDs afterward.
-7. Roll back by republishing the recorded preceding site deploys and disabling commercial intake. Keep new commercial tables; use a reviewed compensating migration instead of deleting data.
+7. Recover by disabling commercial intake, preparing a reviewed source revert or compensating correction, running the required checks, and rebuilding and redeploying the corrected source. Do not restore or republish an old deployment. Keep new commercial tables and audit history; use a reviewed compensating migration instead of deleting data.
 
 ### Exact marketing-site deployment commands (run only after production approval)
 
@@ -84,7 +84,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Required verification failed.' }
 foreach ($site in $sites) {
   Push-Location (Join-Path $repoRoot $site.App)
   try {
-    & $nodeExe $netlifyCli deploy --no-build --dir dist --functions netlify/functions --site $site.Id --context production --prod --message "Reviewed Emerson-James release $approvedCommit" --json
+    & $nodeExe $netlifyCli deploy --no-build --dir dist --functions netlify/functions --site $site.Id --prod --message "Reviewed Emerson-James release $approvedCommit" --json
     if ($LASTEXITCODE -ne 0) { throw 'Deployment failed; stop and inspect before continuing.' }
   } finally { Pop-Location }
 }

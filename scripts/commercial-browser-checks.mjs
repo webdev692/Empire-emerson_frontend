@@ -205,6 +205,38 @@ try {
         assert.equal(await page.getByText('Online scheduling is not available yet.', { exact: true }).count(), 3);
         assert.equal(await page.getByRole('link', { name: 'Ask about consultation availability' }).count(), 3);
       });
+      if (label === 'desktop') await check(`${site.entity} verified social brand destinations`, async () => {
+        await visit(page, site.base + '/connect');
+        const links = await page.locator('#social-profiles a[data-social-brand]').evaluateAll(elements => elements.map(element => ({
+          brand: element.getAttribute('data-social-brand'), platform: element.getAttribute('data-social-platform'),
+          href: element.getAttribute('href'), rel: element.getAttribute('rel'), policy: element.getAttribute('referrerpolicy'),
+        })));
+        const expected = [
+          'TEE|linkedin|https://www.linkedin.com/company/the-emerson-empire/',
+          'TEE|facebook|https://www.facebook.com/profile.php?id=61589315787826',
+          'TEE|instagram|https://www.instagram.com/theemersonempire/',
+          'TEA|facebook|https://www.facebook.com/profile.php?id=61589410794050',
+          'TEA|instagram|https://www.instagram.com/theemersonagency/',
+          'EPDG|facebook|https://www.facebook.com/profile.php?id=61589402754217',
+        ];
+        assert.deepEqual(links.map(link => `${link.brand}|${link.platform}|${link.href}`).sort(), expected.sort());
+        for (const link of links) {
+          const url = new URL(link.href);
+          assert.equal(url.protocol, 'https:');
+          assert.equal(link.rel, 'external noreferrer');
+          assert.equal(link.policy, 'no-referrer');
+          assert.equal(url.hash, '');
+          if (link.platform === 'facebook') {
+            assert.equal(url.pathname, '/profile.php');
+            assert.deepEqual([...url.searchParams.keys()], ['id']);
+            assert.match(url.search, /^\?id=\d+$/);
+          } else assert.equal(url.search, '');
+        }
+        for (const name of ['Lyric Helena Emerson social profiles', 'Darin James social profiles']) {
+          assert.equal(await page.getByRole('list', { name, exact: true }).getByRole('link').count(), 0, 'Unconfirmed personal accounts must not be guessed');
+        }
+        return { approvedSocialLinks: 6, verifiedCompanyFacebookPages: 3, externalRequests: 'Blocked; link destinations inspected only' };
+      });
       if (label === 'desktop') await check(`${site.entity} commercial internal links`, async () => {
         for (const path of internalLinks) {
           const response = await page.request.get(site.base + path);

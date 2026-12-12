@@ -57,7 +57,7 @@ const Footer: React.FC = () => {
                 </svg>
               </a>
               {/* Facebook */}
-              <a href="https://www.facebook.com/profile.php?id=61589410794050" target="_blank" rel="noreferrer" aria-label="Facebook" className="flex justify-center items-center bg-white/8 hover:bg-[#C9A84C]/20 border border-white/30 hover:border-[#C9A84C]/30 rounded-md w-9 h-9 transition-colors duration-200">
+              <a href="https://www.facebook.com/profile.php?id=61589315787826" target="_blank" rel="noreferrer" aria-label="Facebook" className="flex justify-center items-center bg-white/8 hover:bg-[#C9A84C]/20 border border-white/30 hover:border-[#C9A84C]/30 rounded-md w-9 h-9 transition-colors duration-200">
                 <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-white/60">
                   <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
                 </svg>

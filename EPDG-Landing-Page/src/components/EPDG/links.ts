@@ -13,7 +13,7 @@ export const WORKFORCE_PARTNERSHIP_FORM =
   "https://docs.google.com/forms/d/e/1FAIpQLSc3j8G8Ed-9KluUeKwfcNVgoo8QR7CQWdifSwpuBeS1Bm3AMA/viewform";
 
 export const SOCIAL_LINKS = {
-  facebook: "https://www.facebook.com/profile.php?id=61589410794050",
+  facebook: "https://www.facebook.com/profile.php?id=61589402754217",
   instagram: "https://www.instagram.com/theemersonempire/",
   linkedin: "https://www.linkedin.com/company/the-emerson-empire/?viewAsMember=true",
   tiktok: "https://www.tiktok.com/@theemersonempire?_r=1&_t=ZP-96Pc5JkxqYh",

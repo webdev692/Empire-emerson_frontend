@@ -3,8 +3,8 @@
  * account to its brand. A historical audit or another brand's footer is not
  * sufficient evidence. Pending entries deliberately have no destination.
  *
- * source-confirmed means the link is consistently present in the brand's
- * existing public source; it does not claim a fresh owner or platform audit.
+ * source-confirmed means the link matches the brand's current public source
+ * or a reviewed account audit. It does not authorize a live account change.
  * Use owner-confirmed only after the owner supplies or confirms the account.
  * Keep private account records and credentials out of this registry.
  */
@@ -59,7 +59,7 @@ export const socialProfiles: Record<SocialBrand, SocialBrandProfile> = {
     websiteLabel: 'Explore The Emerson Empire',
     accounts: [
       { platform: 'linkedin', status: 'source-confirmed', url: 'https://www.linkedin.com/company/the-emerson-empire/', sourceReference: 'Emerson_Empire/src/Components/Umbrella/Footer.tsx; Emerson_Empire/src/Components/Umbrella/Contact.tsx', reviewedOn: '2026-12-12' },
-      { platform: 'facebook', status: 'pending' },
+      { platform: 'facebook', status: 'source-confirmed', url: 'https://www.facebook.com/profile.php?id=61589315787826', sourceReference: 'Batch A public company Page URL review, 2026-12-12', reviewedOn: '2026-12-12' },
       { platform: 'instagram', status: 'source-confirmed', url: 'https://www.instagram.com/theemersonempire/', sourceReference: 'Emerson_Empire/src/Components/Umbrella/Footer.tsx; Emerson_Empire/src/Components/Umbrella/Contact.tsx', reviewedOn: '2026-12-12' },
     ],
   },
@@ -70,7 +70,7 @@ export const socialProfiles: Record<SocialBrand, SocialBrandProfile> = {
     websiteLabel: 'Explore The Emerson Agency',
     accounts: [
       { platform: 'linkedin', status: 'pending' },
-      { platform: 'facebook', status: 'pending' },
+      { platform: 'facebook', status: 'source-confirmed', url: 'https://www.facebook.com/profile.php?id=61589410794050', sourceReference: 'Batch A public company Page URL review, 2026-12-12', reviewedOn: '2026-12-12' },
       { platform: 'instagram', status: 'source-confirmed', url: 'https://www.instagram.com/theemersonagency/', sourceReference: 'Agency_LandingPage/src/Components/Umbrella/Footer.tsx; Agency_LandingPage/src/Components/EducationPage/EducationPageFooter.tsx', reviewedOn: '2026-12-12' },
     ],
   },
@@ -79,7 +79,11 @@ export const socialProfiles: Record<SocialBrand, SocialBrandProfile> = {
     description: 'Scholarship, professional learning and institutional training.',
     websitePath: 'https://emersonprofessionaldevelopment.netlify.app/',
     websiteLabel: 'Explore Emerson Professional Development',
-    accounts: [{ platform: 'linkedin', status: 'pending' }, { platform: 'facebook', status: 'pending' }, { platform: 'instagram', status: 'pending' }],
+    accounts: [
+      { platform: 'linkedin', status: 'pending' },
+      { platform: 'facebook', status: 'source-confirmed', url: 'https://www.facebook.com/profile.php?id=61589402754217', sourceReference: 'Batch A public company Page URL review, 2026-12-12', reviewedOn: '2026-12-12' },
+      { platform: 'instagram', status: 'pending' },
+    ],
   },
 };
 
@@ -95,8 +99,9 @@ export function socialAccountUrl(account: SocialAccount): string | null {
       instagram: ['instagram.com', 'www.instagram.com'],
     };
     if (!allowedHosts[account.platform].includes(url.hostname)) return null;
-    if (account.platform === 'facebook' && url.pathname === '/profile.php') {
-      return /^\?id=\d+$/.test(url.search) ? url.href : null;
+    if (account.platform === 'facebook') {
+      // Numeric Page identity avoids ambiguous personal/company handles and share redirects.
+      return url.pathname === '/profile.php' && /^\?id=\d+$/.test(url.search) ? url.href : null;
     }
     if (url.search) return null;
     const pathPattern = account.platform === 'linkedin'

@@ -20,6 +20,11 @@ assert.ok(entry,'Unknown public application');
 const [entity,site] = entry;
 const publicBoundary = validateFrozenExports(root);
 const entryPages = validatePlatformEntryPagesRelease(root);
+const commercialScopeRecord = 'docs/COMMERCIAL_2027_SCOPE.json';
+const commercialScope = JSON.parse(readFileSync(resolve(root, commercialScopeRecord), 'utf8'));
+assert.equal(commercialScope.development_authorized, true);
+assert.equal(commercialScope.production_publication_authorized, false);
+assert.equal(commercialScope.live_payments_authorized, false);
 assert.equal(new URL(site.origin).protocol,'https:');
 const out = resolve(appRoot,'dist');
 const files = dir=>readdirSync(dir).flatMap(name=>{const path=resolve(dir,name);return statSync(path).isDirectory()?files(path):[path];});
@@ -51,6 +56,7 @@ const git=args=>spawnSync('git',['-c',`safe.directory=${root.replaceAll('\\','/'
 const commit=git(['rev-parse','HEAD']); const status=git(['status','--porcelain']);
 assert.equal(commit.status,0); assert.equal(status.status,0);
 const manifest={schema_version:'1.0.0',entity,app,site_id:site.site_id,origin:site.origin,commit:commit.stdout.trim(),working_tree_dirty:!!status.stdout.trim(),mode:'public-release',content_revision:publicBoundary.published[entity].content_revision,public_boundary_sha256:publicBoundarySha256,built_at:new Date().toISOString(),node:process.version,public_release_approved:true,approval_record:'shared/release-approval.json',registration_enabled:process.env.VITE_PUBLIC_INTAKE_RELEASE === 'true',live_intake_enabled:process.env.VITE_PUBLIC_INTAKE_RELEASE === 'true',
+  commercial_development:{scope_record:commercialScopeRecord,development_authorized:commercialScope.development_authorized,production_approved:commercialScope.production_publication_authorized,live_payments_enabled:commercialScope.live_payments_authorized,intake_default:'disabled',approval_scope_note:'Legacy public approval and intake flags cover the existing educational release only; commercial production publication and live payments are not approved.'},
   website_repair:process.env.VITE_PUBLIC_INTAKE_RELEASE === 'true' ? {authorization_record:'docs/PUBLIC_WEBSITE_REPAIR_2026-10-28.json',legal_approved:process.env.VITE_PUBLIC_LEGAL_APPROVED === 'true',forms:'Class registration on Eventbrite; applications and fee-waiver requests on Google Forms',portal_changed:false,crm_changed:false,media_studio_changed:false} : null,
   class_catalog:{authorization_record:'docs/CLASS_CATALOG_ROLLOUT_2026-12-07.json',maintained_source:'shared/weekly-class-catalog.ts',effective_date:'2026-12-07',timezone:'America/New_York',class_count:21},
   project_studio:studioEnabled ? {approval_record:'docs/PROJECT_STUDIO_PUBLICATION_APPROVAL.json',example_ids:studio.example_ids,data_sha256_lf:studio.data_sha256_lf,planning_only:true,information_approval_record:'docs/PROJECT_STUDIO_PHASE_FOUR_AUTHORIZATION.json',information_data_sha256_lf:studio.informationApproval.information_data_sha256_lf,informational_category_ids:studio.informationApproval.category_ids,live_intake_enabled:false,registration_enabled:false,payments_enabled:false,commercial_activation_enabled:false} : null,

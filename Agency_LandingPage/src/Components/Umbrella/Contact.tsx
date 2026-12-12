@@ -174,7 +174,7 @@ const Contact: React.FC = () => {
               <div className="flex flex-wrap gap-2">
                 {[
                   { label: "Instagram", href: "https://www.instagram.com/theemersonempire/" },
-                  { label: "Facebook",  href: "https://www.facebook.com/profile.php?id=61589315787826" },
+                  { label: "Facebook",  href: "https://www.facebook.com/profile.php?id=61589410794050" },
                   { label: "LinkedIn",  href: "https://www.linkedin.com/company/the-emerson-empire/?viewAsMember=true" },
                   { label: "TikTok",    href: "https://www.tiktok.com/@theemersonempire?_r=1&_t=ZP-96Pc5JkxqYh" },
                 ].map(({ label, href }) => (
