@@ -1122,3 +1122,9 @@ The Batch F clean revision passed all 18 public check groups and 180 regression 
 ### Batch H continuation — financial mapping proposal
 
 Added offline payment-map validation and synthetic regression coverage without changing the 119 source IDs or prices. Three legacy workshop proposals remain unapplied. All provider identifiers, seller/tax configuration and checkout flags remain unset/off. Reviewed source hashes, actual read-only account evidence, financial controls, final test results and draft deployment receipts are maintained in the private Batch H handoff. No production or portal deployment is authorized. The Agency preview retains tax-readiness education and official free resources while withholding historical paid-tax-service promotion.
+
+### Batch I continuation — sales collateral and evidence
+
+Added private-only sales metadata validation, publicly released canonical catalog filters, exact-version collateral approval/asset checks and optional privacy-safe collateral attribution. All 119 offers retain source prices/statuses/relationships; the runtime catalog and collateral manifest remain empty. The existing professional-services route and design system are reused. No new dependency, SKU, route, payment object, class event, publication or production deployment is introduced.
+
+Focused source and catalog tests pass. Independent review identified and corrected a latent preview-only bundle disclosure: runtime JSON must now equal its public projection. Initial synthetic browser harness dependency/label mismatches were corrected; actual filters, reset, links and axe pass at1440/390/320 with fictional local data. Final exact-commit build/browser/hosted evidence is maintained in the private Batch I report. Existing provider-testing and instructor-capacity blocks remain. The staged production/recovery plan still governs any later release; no protected portal or original Drive permissions are changed.

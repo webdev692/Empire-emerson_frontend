@@ -9,9 +9,11 @@ import { validateResearchPublication } from './tee-research-release.mjs';
 import { validateFrozenExports } from './public-source-boundary.mjs';
 import { validatePlatformEntryPagesRelease } from './platform-entry-pages-release.mjs';
 import { validateModernizationRelease } from './modernization-release.mjs';
+import { verifyCollateralAssets } from './verify-commercial-collateral.mjs';
 // Both advertised production build commands must use the same frozen gate.
 const action = ['build', 'build-live'].includes(process.argv[2]) ? 'build-website' : process.argv[2];
 const liveBuild = action === 'build-website';
+const checkCollateral = directory => verifyCollateralAssets({ registry: JSON.parse(readFileSync(new URL('../shared/commercial-offer-registry.json', import.meta.url), 'utf8')), entries: JSON.parse(readFileSync(new URL('../shared/commercial-collateral.json', import.meta.url), 'utf8')), directory });
 const websiteApproval = JSON.parse(readFileSync(new URL('../docs/PUBLIC_WEBSITE_REPAIR_2026-10-28.json', import.meta.url), 'utf8'));
 const classRollout = JSON.parse(readFileSync(new URL('../docs/CLASS_CATALOG_ROLLOUT_2026-12-07.json', import.meta.url), 'utf8'));
 if (liveBuild) assert.equal(createHash('sha256').update(readFileSync(new URL('../' + classRollout.legal_source_path, import.meta.url), 'utf8').replaceAll('\r\n', '\n')).digest('hex'), classRollout.legal_source_sha256_lf, 'Legal text changed beyond the authorized class schedule and registration update.');
@@ -56,6 +58,7 @@ const run = (file, args) => {
   if (result.status !== 0) process.exit(result.status || 1);
 };
 if (['build','build-review','build-live','build-website'].includes(action)) {
+  checkCollateral(resolve('public'));
   if (liveBuild) {
     const approved = spawnSync(process.execPath, ['--experimental-strip-types', resolve('../scripts/validate-frozen-public-content.mjs')], {stdio:'inherit',env});
     if (approved.status !== 0) process.exit(approved.status || 1);
@@ -76,4 +79,5 @@ if (action === 'build-review') {
 if (liveBuild) {
   const prepare = spawnSync(process.execPath, [resolve('../scripts/prepare-live-artifacts.mjs'), process.cwd()], {stdio:'inherit',env});
   if (prepare.status !== 0) process.exit(prepare.status || 1);
+  checkCollateral(resolve('dist'));
 }

@@ -23,7 +23,7 @@ run('public-regression', ['--experimental-strip-types', '--test', '--test-concur
 run('public-shared-lint', ['Emerson_Empire/node_modules/eslint/bin/eslint.js', '--config', 'Emerson_Empire/eslint.config.js', 'shared/**/*.ts', 'shared/**/*.tsx', '--max-warnings', '0']);
 run('commercial-intake-security', ['--experimental-strip-types', '--test', 'scripts/commercial-intake.test.mjs']);
 run('commercial-social-links', ['--experimental-strip-types', '--test', 'scripts/commercial-social.test.mjs']);
-run('commercial-phase-two', ['--experimental-strip-types', '--test', '--test-concurrency=1', 'scripts/commercial-offer-registry.test.mjs', 'scripts/commercial-phase-two.test.mjs', 'scripts/institutional-training.test.mjs', 'scripts/commercial-products.test.mjs', 'scripts/commercial-planning-source.test.mjs', 'scripts/resource-directory-planning.test.mjs', 'scripts/agency-tax-readiness.test.mjs', 'scripts/commercial-payment-mapping.test.mjs']);
+run('commercial-phase-two', ['--experimental-strip-types', '--test', '--test-concurrency=1', 'scripts/commercial-offer-registry.test.mjs', 'scripts/commercial-phase-two.test.mjs', 'scripts/institutional-training.test.mjs', 'scripts/commercial-products.test.mjs', 'scripts/commercial-planning-source.test.mjs', 'scripts/resource-directory-planning.test.mjs', 'scripts/agency-tax-readiness.test.mjs', 'scripts/commercial-payment-mapping.test.mjs', 'scripts/commercial-sales-catalog.test.mjs', 'scripts/commercial-sales-source.test.mjs']);
 for (const app of ['Emerson_Empire', 'Agency_LandingPage', 'EPDG-Landing-Page']) {
   for (const action of ['build:website', 'lint', 'smoke']) run(app + '-' + action, [npm, 'run', action], resolve(root, app));
 }
@@ -31,6 +31,7 @@ run('modern-public-html', ['scripts/verify-modern-public.mjs']);
 run('phase-two-public-html', ['--experimental-strip-types', 'scripts/verify-phase-two-public.mjs']);
 run('phase-two-public-media', ['scripts/verify-public-media.mjs']);
 run('website-artifact-integrity', ['--experimental-strip-types', 'scripts/scan-website-artifacts.mjs']);
+run('commercial-collateral-integrity', ['scripts/verify-commercial-collateral.mjs']);
 const git = args => spawnSync('git', ['-c', `safe.directory=${root.replaceAll('\\', '/').replace(/\/$/, '')}`, '-C', root, ...args], { encoding: 'utf8' });
 writeFileSync(resolve(evidence, 'public-verification.json'), JSON.stringify({ scope: 'Three public websites with founder-confirmed intake and schedule; private authoring unavailable', checked_out_revision: git(['rev-parse', 'HEAD']).stdout.trim(), working_tree_dirty: !!git(['status', '--porcelain']).stdout.trim(), observed_at: new Date().toISOString(), node: process.version, result: checks.every(check => check.exit_code === 0) ? 'PASS' : 'FAIL', checks }, null, 2) + '\n');
 process.exitCode = checks.every(check => check.exit_code === 0) ? 0 : 1;

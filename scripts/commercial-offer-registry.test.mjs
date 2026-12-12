@@ -18,7 +18,7 @@ const clone = value => structuredClone(value);
 test('runtime artifact contains only eligible offers and missing sources never create a fabricated catalog', () => {
   const current = JSON.parse(readFileSync(new URL('../shared/commercial-offer-registry.json', import.meta.url), 'utf8'));
   assert.equal(validateOfferRegistry(current).valid, true);
-  assert.deepEqual(projectOfferRegistry(current, { preview: true }), current, 'runtime artifact must already exclude held, draft and unapproved records');
+  assert.deepEqual(projectOfferRegistry(current), current, 'runtime artifact must already exclude held, draft, preview-only and unapproved records');
   if (current.registryVersion.startsWith('sources-pending')) {
     assert.deepEqual(current.offers, []);
     assert.equal(validateOfferRegistry(current, { expectedOfferCount: 68 }).valid, false);

@@ -5,10 +5,8 @@ import { leadershipProfiles } from './LeadershipData';
 import { portraitMedia } from './public-media';
 import {
   commercialInquiryHref,
-  commercialOfferInquiryHref,
   commercialServices,
   enterpriseServicePathways,
-  registeredCommercialOffers,
   resourceCategories,
 } from './commercial-catalog';
 import type { CommercialService, CommercialServiceId } from './commercial-catalog';
@@ -16,6 +14,7 @@ import type { OfferOwnerBrand } from './commercial-offer-registry.mjs';
 import { professionalTrainingOrigin, professionalTrainingPath } from './institutional-training';
 import { DigitalResourceProducts, ResourceAccess } from './DigitalResourceProducts';
 import ResourceDirectoryPlanning from './ResourceDirectoryPlanning';
+import CommercialCatalog from './CommercialCatalog';
 
 function InquiryLink({ service, label = 'Discuss your project' }: { service: CommercialServiceId; label?: string }) {
   return <a className="modern-button" href={commercialInquiryHref(service)} data-commercial-cta={service}>{label}</a>;
@@ -39,21 +38,7 @@ function EngagementProcess() {
 
 /** Records arrive only through the approved projection; no checkout or card-data controls. */
 function RegisteredOfferCollection({ ownerBrand, serviceId, flagship = false }: { ownerBrand?: OfferOwnerBrand; serviceId?: CommercialServiceId; flagship?: boolean }) {
-  const offers = registeredCommercialOffers({ ownerBrand, serviceId, flagship });
-  if (!offers.length) return null;
-  return <Section eyebrow="Professional packages" title={flagship ? 'Focused ways to begin.' : 'A defined scope for your inquiry.'} description="These packages are available for discussion. A written proposal confirms availability, delivery responsibilities, the contracting entity and final terms. An inquiry does not create a purchase or reserve a date.">
-    <CardGrid>{offers.map(offer => {
-      const href = commercialOfferInquiryHref(offer.id);
-      return <Card key={offer.id} title={offer.title}>
-        <p>{offer.summary}</p><p><strong>{offer.price.sourceText}</strong> · subject to agreed scope</p>
-        <ul>{offer.scope.map(scope => <li key={scope}>{scope}</li>)}</ul>
-        {offer.turnaround && <p><strong>Proposed delivery:</strong> {offer.turnaround}</p>}
-        <details><summary>Scope limitations</summary><ul>{offer.exclusions.map(exclusion => <li key={exclusion}>{exclusion}</li>)}</ul></details>
-        {offer.bundleComponents.length > 0 && <p>One coordinated package with separately assigned delivery responsibilities. Component work is included in the agreed package, not additional purchases.</p>}
-        {href && <a className="modern-inline-link" href={href} data-commercial-cta={offer.serviceId} data-offer-id={offer.id}>Discuss this package</a>}
-      </Card>;
-    })}</CardGrid>
-  </Section>;
+  return <CommercialCatalog ownerBrand={ownerBrand} serviceId={serviceId} flagship={flagship} filterable={false} showEmpty={false} />;
 }
 
 /** Reused by the directory, partnership pages and the existing Project Studio. */
@@ -82,7 +67,7 @@ function ServicesDirectory() {
         <Card title="Institutional collaboration" href="/partnership-inquiry" label="Discuss a partnership"><p>Connect organizational priorities with educational opportunities, shared resources and a clearly agreed contribution.</p></Card>
       </CardGrid>
     </Section>
-    <RegisteredOfferCollection flagship />
+    <CommercialCatalog />
     <EnterpriseServicePlanning />
     <EngagementProcess />
     <Section eyebrow="Learning and opportunity" title="Existing programs remain available through their own pathways.">

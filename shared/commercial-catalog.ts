@@ -1,6 +1,7 @@
 import registryData from './commercial-offer-registry.json';
-import { getInquiryOffer, validateOfferRegistry } from './commercial-offer-registry.mjs';
+import { getInquiryOffer, projectOfferRegistry, validateOfferRegistry } from './commercial-offer-registry.mjs';
 import type { CommercialOfferRegistry, OfferOwnerBrand } from './commercial-offer-registry.mjs';
+import { selectCatalogOffers } from './commercial-sales.mjs';
 
 /** Public commercial content. Contains no customer records, private evidence or secrets. */
 export const commercialServiceIds = [
@@ -16,18 +17,18 @@ export const commercialServiceIds = [
 
 export type CommercialServiceId = typeof commercialServiceIds[number];
 const importedRegistry = registryData as CommercialOfferRegistry;
-if (!validateOfferRegistry(importedRegistry).valid || importedRegistry.offers.some(offer => ['hold', 'draft'].includes(offer.status) || !offer.publication.previewApproved)) {
-  throw new Error('Commercial offer projection is not approved for preview.');
+if (!validateOfferRegistry(importedRegistry).valid || JSON.stringify(projectOfferRegistry(importedRegistry)) !== JSON.stringify(importedRegistry)) {
+  throw new Error('Commercial offer projection must contain only publicly released records, including in preview builds.');
 }
 /** Only a reviewed projection belongs here; original registries remain outside public source. */
 export const commercialOfferRegistry = importedRegistry;
 
 export function registeredCommercialOffers({ ownerBrand, serviceId, flagship = false }: { ownerBrand?: OfferOwnerBrand; serviceId?: CommercialServiceId; flagship?: boolean } = {}) {
-  return commercialOfferRegistry.offers.filter(offer => (!ownerBrand || offer.ownerBrand === ownerBrand) && (!serviceId || offer.serviceId === serviceId) && (!flagship || offer.flagship));
+  return selectCatalogOffers(commercialOfferRegistry, { ownerBrand, serviceId, flagship });
 }
 
 export function commercialOfferInquiryHref(offerId: string) {
-  const offer = getInquiryOffer(commercialOfferRegistry, offerId, { preview: true });
+  const offer = getInquiryOffer(commercialOfferRegistry, offerId);
   return offer ? `/commercial-inquiry?service=${encodeURIComponent(offer.serviceId)}&offer=${encodeURIComponent(offer.id)}` : null;
 }
 
