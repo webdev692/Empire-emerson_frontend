@@ -1,3 +1,4 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
 # App-local Netlify configuration; deploy-preview evidence must match the PR head.
 [build]
   command = "npm --prefix .. ci --no-audit --no-fund && npm run build:website"
@@ -30,3 +31,7 @@
   from = "/*"
   to = "/404.html"
   status = 404
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"

@@ -102,6 +102,6 @@ for(const [entity,site] of Object.entries(sites)){
 }
 assert.equal(verifiedFiles,approval.reviewedCounts.deployedCopies,'All reviewed asset copies must exist across the three public sites');
 assert.equal(renderedPlacements,phaseFour.reviewed_counts.placements,'All historical and additive placements render');
-assert.equal(founderPortraits,10,'Founder portraits reduced from 15 to 10 across the public catalog');
+assert.equal(founderPortraits,13,'Retain the 10 baseline founder portraits and reuse one approved portrait on each new professional portfolio');
 assert.deepEqual([...editorialStyles].sort(),['banner','card','feature','research','story']);
 console.log(JSON.stringify({passed:true,assets:media.assets.length,photography,verifiedFiles,renderedPlacements,founderPortraits,editorialStyles:[...editorialStyles],maximumVariantBytes:Math.max(...media.assets.flatMap(a=>a.files).map(f=>f.bytes))},null,2));

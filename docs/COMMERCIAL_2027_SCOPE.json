@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-12",
+  "authority": "User-approved preliminary Emerson–James 2027 strategy and technical development instructions",
+  "development_authorized": true,
+  "production_publication_authorized": false,
+  "live_payments_authorized": false,
+  "portal_changes": false,
+  "commercial_routes": [
+    "/professional-services",
+    "/professionals/helena-emerson",
+    "/professionals/darin-james",
+    "/research-communication",
+    "/operations-sports",
+    "/institutional-training",
+    "/educational-resources",
+    "/partnership-inquiry",
+    "/sponsorship-inquiry",
+    "/resource-marketplace",
+    "/commercial-inquiry",
+    "/newsletter",
+    "/consultation",
+    "/commercial-privacy",
+    "/connect"
+  ],
+  "preserved": ["21 weekly classes", "fee waivers", "research publications", "Spring 2027 recruitment", "internship applications", "student and HR separation", "existing branding and leadership", "existing CRM approval workflow"]
+}

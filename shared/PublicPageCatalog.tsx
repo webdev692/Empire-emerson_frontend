@@ -10,6 +10,9 @@ import catalog from './catalog.public.json';
 import { createLeadershipPages } from './LeadershipPages';
 import { leadershipProfiles } from './LeadershipData';
 import { portraitMedia } from './public-media';
+import { createCommercialPages } from './CommercialPages';
+import { createCommercialIntakePages } from './CommercialIntake';
+import { createSocialPages } from './SocialDirectory';
 
 /** Retains approved resource and learning records while replacing their surrounding presentation. */
 export function createPublicPages(entity: PublicEntity, modernPages: PublicPage[], resourceSupplement?: ReactNode): PublicPage[] {
@@ -39,6 +42,7 @@ export function createPublicPages(entity: PublicEntity, modernPages: PublicPage[
   }
   const merged = new Map(pages.map(page => [page.path, page]));
   for (const page of modernPages) merged.set(page.path, page);
+  for (const page of [...createCommercialPages(entity), ...createCommercialIntakePages(entity), ...createSocialPages(entity)]) merged.set(page.path, page);
   const portraits = Object.fromEntries(leadershipProfiles.map(profile => [profile.slug, portraitMedia(entity, profile.slug)]));
   for (const page of createLeadershipPages(entity, { portraits })) merged.set(page.path, page);
   for (const path of ['/about', '/founder']) {

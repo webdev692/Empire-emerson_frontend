@@ -21,7 +21,7 @@ export function PreviewBoundary({ children, entity }: { children: ReactNode; ent
     return () => { window.removeEventListener('keydown', key); previousFocus.current?.focus(); };
   }, [held]);
   return <div className={`intern-site is-${entity.toLowerCase()}`} onSubmitCapture={event => {
-    if (event.target instanceof HTMLFormElement && event.target.getAttribute('role') !== 'search') {
+    if (event.target instanceof HTMLFormElement && event.target.getAttribute('role') !== 'search' && event.target.dataset.commercialIntake !== 'validated-proxy') {
       event.preventDefault(); event.stopPropagation(); previousFocus.current = document.activeElement as HTMLElement; setHeld(true);
     }
   }} onClickCapture={event => {

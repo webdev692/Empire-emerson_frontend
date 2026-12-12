@@ -42,7 +42,8 @@ function structured(route) {
     }
   }
   if (route.path !== '/') graph.push({ '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: site.origin + '/' }, { '@type': 'ListItem', position: 2, name: route.title, item: url }] });
-  const leader = leadershipData?.find(person => route.path === `/leadership/${person.slug}`);
+  const portfolioSlug = { '/professionals/helena-emerson': 'lyric-helena-emerson', '/professionals/darin-james': 'darin-latrelle-james' }[route.path];
+  const leader = leadershipData?.find(person => route.path === `/leadership/${person.slug}` || person.slug === portfolioSlug);
   if (route.path === '/leadership' || leader) {
     const people = leader ? [leader] : leadershipData;
     for (const person of people) {

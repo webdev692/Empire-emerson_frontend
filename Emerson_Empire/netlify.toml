@@ -1,3 +1,4 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
 [build]
   command = "npm --prefix .. ci --no-audit --no-fund && npm run build:website"
   publish = "dist"
@@ -36,3 +37,7 @@
   from = "/*"
   to = "/404.html"
   status = 404
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"

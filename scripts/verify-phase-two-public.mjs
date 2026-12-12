@@ -94,9 +94,9 @@ export function verifyPreservedSources(root, baseline) {
   return baseline.preservedSources.length;
 }
 
-export function validateRouteExpansion(manifest, baselineSite, redirects) {
+export function validateRouteExpansion(manifest, baselineSite, redirects, additionalPaths = []) {
   const paths = manifest.routes.map(route => route.path);
-  assert.deepEqual(sorted(paths), sorted([...baselineSite.paths, ...leadershipPaths]), 'Retain every baseline route and add exactly the directory plus five profiles');
+  assert.deepEqual(sorted(paths), sorted([...baselineSite.paths, ...leadershipPaths, ...additionalPaths]), 'Retain every baseline route, leadership profile and explicitly authorized development route');
   const rules = verifyRedirects(redirects, manifest);
   assert.ok(!rules.some(([from]) => paths.includes(from)), 'A redirect must not hide a rendered public page');
   for (const [from, to] of Object.entries(baselineSite.aliases)) {
@@ -200,7 +200,8 @@ export function verifyPhaseTwoPublic(root = repository, { profiles = leadershipP
     const out = resolve(root, site.app, 'dist');
     const manifest = check(entity, () => readJson(resolve(out, 'public-routes.json')));
     if (!manifest) continue;
-    const counts = check(entity, () => validateRouteExpansion(manifest, baseline.sites[entity], readFileSync(resolve(out, '_redirects'), 'utf8')));
+    const commercial = readJson(resolve(root, 'docs/COMMERCIAL_2027_SCOPE.json'));
+    const counts = check(entity, () => validateRouteExpansion(manifest, baseline.sites[entity], readFileSync(resolve(out, '_redirects'), 'utf8'), commercial.commercial_routes));
     if (counts) { result.sites[entity] = counts; result.routes += counts.routes; result.retainedRoutes += counts.retained; result.aliases += counts.aliases; }
     for (const route of manifest.routes) check(`${entity} ${route.path}`, () => {
       const html = readFileSync(resolve(out, route.path.slice(1), 'index.html'), 'utf8');
@@ -211,7 +212,7 @@ export function verifyPhaseTwoPublic(root = repository, { profiles = leadershipP
       if (['/about', '/founder'].includes(route.path)) assert.ok(tags(elements(html, 'main')[0]?.html || '', 'a').some(link => link.href === '/leadership'), 'About/founder must link to the leadership directory');
     });
   }
-  check('Full public inventory', () => { assert.equal(result.routes, 227); assert.equal(result.retainedRoutes, 209); assert.equal(result.aliases, 51); });
+  check('Full public inventory', () => { assert.equal(result.routes, 272); assert.equal(result.retainedRoutes, 209); assert.equal(result.aliases, 48); });
   result.passed = result.errors.length === 0;
   return result;
 }
