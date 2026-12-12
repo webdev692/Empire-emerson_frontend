@@ -1,6 +1,6 @@
 {
   "date": "2026-12-12",
-  "authority": "User-approved preliminary Emerson–James 2027 strategy and technical development instructions",
+  "authority": "User-approved Emerson–James 2027 preliminary strategy, Phase II development/testing instructions and Agency owner-review handoff; production publication remains excluded",
   "development_authorized": true,
   "production_publication_authorized": false,
   "live_payments_authorized": false,
@@ -18,6 +18,8 @@
     "/resource-marketplace",
     "/commercial-inquiry",
     "/newsletter",
+    "/newsletter-confirm",
+    "/newsletter-preferences",
     "/consultation",
     "/commercial-privacy",
     "/connect"

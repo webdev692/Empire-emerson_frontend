@@ -1,0 +1,28 @@
+export type OfferOwnerBrand = 'HELENA' | 'DARIN' | 'TEE' | 'TEA' | 'EPDG';
+export type RegisteredCommercialOffer = {
+  id: string;
+  ownerBrand: OfferOwnerBrand;
+  serviceId: 'general' | 'research-communication' | 'operations-sports' | 'institutional-training' | 'educational-resources' | 'partnership' | 'sponsorship' | 'digital-resources';
+  title: string;
+  summary: string;
+  scope: string[];
+  exclusions: string[];
+  turnaround: string | null;
+  price: { currency: string; kind: 'fixed' | 'from' | 'recurring' | 'quote' | 'free' | 'commission'; amountMinor: number | null; interval: null | 'month' | 'year' | 'session' | 'hour' | 'participant'; sourceText: string };
+  status: 'draft' | 'hold' | 'inquiry-only' | 'approved';
+  publication: { previewApproved: boolean; publicApproved: boolean; checkoutApproved: false };
+  contractingEntityKey: string | null;
+  bundleComponents: { offerId: string; quantity: number | null; deliveryBrand: OfferOwnerBrand }[];
+  canonicalOfferId?: string | null;
+  relatedOfferIds?: string[];
+  revenueType?: 'non_revenue' | 'proposed_external_order' | 'direct_service' | 'sponsorship' | 'bundle' | 'quote_only' | 'license' | 'referral' | 'affiliate' | 'alias';
+  source: { fileName: string; sha256: string; recordId: string };
+  flagship: boolean;
+};
+export type CommercialOfferRegistry = { schemaVersion: 1; registryVersion: string; offers: RegisteredCommercialOffer[] };
+export const offerOwnerBrands: readonly OfferOwnerBrand[];
+export const offerServiceIds: readonly RegisteredCommercialOffer['serviceId'][];
+export function validateOfferRegistry(registry: unknown, options?: { expectedOfferCount?: number | null }): { valid: boolean; errors: string[] };
+export function projectOfferRegistry(registry: CommercialOfferRegistry, options?: { preview?: boolean }): CommercialOfferRegistry;
+export function getInquiryOffer(registry: CommercialOfferRegistry, id: unknown, options?: { preview?: boolean }): RegisteredCommercialOffer | null;
+export function offerDeliveryComponents(registry: CommercialOfferRegistry, id: unknown, options?: { preview?: boolean }): Array<RegisteredCommercialOffer['bundleComponents'][number] & { externalRevenue: false }>;

@@ -1,4 +1,6 @@
 import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
+import offerRegistry from './commercial-offer-registry.json' with { type: 'json' };
+import { getInquiryOffer } from './commercial-offer-registry.mjs';
 
 export const services = ['research-communication', 'operations-sports', 'institutional-training', 'educational-resources', 'partnership', 'sponsorship', 'digital-resources', 'general'];
 const privacyVersion = '2026-12-commercial-v1';
@@ -8,22 +10,49 @@ const sign = (value, key) => createHmac('sha256', key).update(value).digest('hex
 const constantEqual = (a, b) => typeof a === 'string' && /^[a-f0-9]{64}$/.test(a) && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 const clean = (value, max) => typeof value === 'string' && value.normalize('NFC').trim().length <= max && !/[<>\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(value) ? value.normalize('NFC').trim() : null;
 
-export function validateIntake(input, brand) {
+export const consultationTypes = ['helena', 'darin', 'partnership', 'training', 'general'];
+export const newsletterBrands = ['helena', 'darin', 'TEE', 'TEA', 'EPDG'];
+export function validatePreferences(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  if (!Array.isArray(value.brands) || !Array.isArray(value.topics) || value.brands.length > 5 || value.topics.length > services.length) return null;
+  if (!value.brands.every(brand => newsletterBrands.includes(brand)) || !value.topics.every(topic => services.includes(topic))) return null;
+  return { brands: [...new Set(value.brands)], topics: [...new Set(value.topics)] };
+}
+
+export function validateIntake(input, brand, { preview = false, registry = offerRegistry } = {}) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) return null;
   const { kind, service, idempotencyKey } = input;
-  if (!['inquiry', 'newsletter'].includes(kind) || !services.includes(service) || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(idempotencyKey || '')) return null;
+  if (!['inquiry', 'newsletter', 'consultation'].includes(kind) || !services.includes(service) || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(idempotencyKey || '')) return null;
   const name = clean(input.name ?? '', 100), email = clean(input.email, 254), message = clean(input.message ?? '', 2000), organization = clean(input.organization ?? '', 160);
   if (name === null || organization === null || message === null || !email || !/^[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+$/.test(email)) return null;
-  if (kind === 'inquiry' && (!name || message.length < 20 || input.contactConsent !== true)) return null;
+  if (kind !== 'newsletter' && (!name || message.length < 20 || input.contactConsent !== true)) return null;
   if (kind === 'newsletter' && service !== 'general') return null;
   if (typeof input.newsletterConsent !== 'boolean' || (kind === 'newsletter' && input.newsletterConsent !== true) || input.privacyVersion !== privacyVersion) return null;
   const attribution = {};
-  for (const key of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term']) {
+  for (const key of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id', 'content_id', 'placement_id']) {
     const value = input.attribution?.[key];
     if (typeof value === 'string' && /^[a-zA-Z0-9][a-zA-Z0-9_.~-]{0,79}$/.test(value)) attribution[key] = value;
   }
   if (typeof input.attribution?.landing_path === 'string' && /^\/[a-zA-Z0-9/_-]{0,159}$/.test(input.attribution.landing_path)) attribution.landing_path = input.attribution.landing_path;
-  return { idempotencyKey, kind, brand, service, name, email: email.toLowerCase(), organization, message, newsletterConsent: input.newsletterConsent, contactConsent: kind === 'inquiry' && input.contactConsent === true, privacyVersion, attribution };
+  const extras = {};
+  if (input.offerId !== undefined && input.offerId !== '') {
+    const offer = getInquiryOffer(registry, input.offerId, { preview });
+    if (!offer || offer.serviceId !== service || kind === 'newsletter') return null;
+    extras.offerId = offer.id;
+  }
+  if (input.preferences !== undefined) {
+    const preferences = validatePreferences(input.preferences);
+    if (!preferences || input.newsletterConsent !== true) return null;
+    extras.preferences = preferences;
+  }
+  if (kind === 'consultation') {
+    const { type, timeZone, preferredWindow } = input.consultation || {};
+    const window = clean(preferredWindow, 300);
+    if (!consultationTypes.includes(type) || !window || typeof timeZone !== 'string' || timeZone.length > 80) return null;
+    try { new Intl.DateTimeFormat('en', { timeZone }); } catch { return null; }
+    extras.consultation = { type, timeZone, preferredWindow: window };
+  } else if (input.consultation !== undefined) return null;
+  return { idempotencyKey, kind, brand, service, name, email: email.toLowerCase(), organization, message, newsletterConsent: input.newsletterConsent, contactConsent: kind !== 'newsletter' && input.contactConsent === true, privacyVersion, attribution, ...extras };
 }
 
 function configuration(env, context) {
@@ -43,10 +72,10 @@ function configuration(env, context) {
 
 export function bookingLinks(env) {
   const allowedHosts = ['calendly.com', 'calendar.google.com', 'outlook.office.com', 'outlook.office365.com'];
-  return Object.fromEntries(['helena', 'darin', 'training'].flatMap(key => {
+  return Object.fromEntries(consultationTypes.flatMap(key => {
     try {
       const url = new URL(env(`COMMERCIAL_BOOKING_${key.toUpperCase()}_URL`));
-      return url.protocol === 'https:' && allowedHosts.includes(url.hostname) && !url.username && !url.password && url.pathname !== '/' ? [[key, url.href]] : [];
+      return url.protocol === 'https:' && allowedHosts.includes(url.hostname) && !url.username && !url.password && !url.search && !url.hash && url.pathname !== '/' ? [[key, url.href]] : [];
     } catch { return []; }
   }));
 }
@@ -87,7 +116,7 @@ export function createCommercialHandler(brand, dependencies = {}) {
     const age = now() - Number(parts[0]);
     const stamp = parts.slice(0, 2).join('.');
     if (parts.length !== 3 || !Number.isFinite(age) || age < 2000 || age > 3600000 || !constantEqual(parts[2], sign(`${stamp}|${origin}|${brand}`, config.secret))) return json({ error: 'Please reload the form and try again.' }, 400);
-    const payload = validateIntake(input, brand);
+    const payload = validateIntake(input, brand, { preview: config.mode === 'sandbox', registry: dependencies.registry || offerRegistry });
     if (!payload) return json({ error: 'Check your name, email, message and consent selections.' }, 400);
     if (!context.ip) return json({ error: 'Please try again later.' }, 503);
     payload.rateKey = sign(`${new Date(now()).toISOString().slice(0, 10)}|${context.ip}`, config.secret);

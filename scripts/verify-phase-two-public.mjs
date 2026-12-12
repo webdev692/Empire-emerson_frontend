@@ -212,7 +212,7 @@ export function verifyPhaseTwoPublic(root = repository, { profiles = leadershipP
       if (['/about', '/founder'].includes(route.path)) assert.ok(tags(elements(html, 'main')[0]?.html || '', 'a').some(link => link.href === '/leadership'), 'About/founder must link to the leadership directory');
     });
   }
-  check('Full public inventory', () => { assert.equal(result.routes, 272); assert.equal(result.retainedRoutes, 209); assert.equal(result.aliases, 48); });
+  check('Full public inventory', () => { assert.equal(result.routes, 278); assert.equal(result.retainedRoutes, 209); assert.equal(result.aliases, 48); });
   result.passed = result.errors.length === 0;
   return result;
 }

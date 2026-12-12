@@ -1,7 +1,8 @@
-export const campaignKeys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'] as const;
+export const campaignKeys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id', 'content_id', 'placement_id'] as const;
 export type CampaignAttribution = Partial<Record<typeof campaignKeys[number] | 'landing_path', string>>;
 const consentKey = 'emerson-commercial-measurement';
 const campaignKey = 'emerson-commercial-campaign';
+const eventKey = 'emerson-commercial-events';
 export function sanitizeCampaign(search: string, pathname: string): CampaignAttribution {
   const params = new URLSearchParams(search);
   const result: CampaignAttribution = {};
@@ -28,7 +29,7 @@ export function captureCampaign() {
   } catch { /* Storage may be disabled; the inquiry still works. */ }
 }
 export function setMeasurementConsent(allowed: boolean) {
-  try { localStorage.setItem(consentKey, allowed ? 'yes' : 'no'); sessionStorage.removeItem(campaignKey); } catch { /* No tracking without usable consent storage. */ }
+  try { localStorage.setItem(consentKey, allowed ? 'yes' : 'no'); sessionStorage.removeItem(campaignKey); sessionStorage.removeItem(eventKey); } catch { /* No tracking without usable consent storage. */ }
   if (allowed) captureCampaign();
 }
 export function getCampaign(): CampaignAttribution {
@@ -40,8 +41,19 @@ export function getCampaign(): CampaignAttribution {
     return sanitizeCampaign(params.toString(), saved.landing_path || location.pathname);
   } catch { return {}; }
 }
-export function trackCommercial(event: 'service_view' | 'inquiry_success' | 'newsletter_request' | 'booking_click', service: string) {
+export function trackCommercial(event: 'service_view' | 'inquiry_success' | 'newsletter_request' | 'booking_click' | 'consultation_request', service: string, offerId?: string) {
   if (!measurementAllowed()) return;
-  // Adapter for an approved analytics integration. Never include form values or identifiers.
-  window.dispatchEvent(new CustomEvent('emerson:conversion', { detail: { event, service, ...getCampaign() } }));
+  if (!['general', 'research-communication', 'operations-sports', 'institutional-training', 'educational-resources', 'partnership', 'sponsorship', 'digital-resources'].includes(service)) return;
+  const offer = typeof offerId === 'string' && /^[A-Z0-9][A-Z0-9_-]{0,79}$/.test(offerId) ? offerId : undefined;
+  const campaign = getCampaign();
+  const pagePath = /^\/[a-zA-Z0-9/_-]{0,159}$/.test(location.pathname) ? location.pathname : undefined;
+  const fingerprint = JSON.stringify([event, service, offer, pagePath, campaign]);
+  try {
+    const saved: unknown = JSON.parse(sessionStorage.getItem(eventKey) || '[]');
+    const seen = Array.isArray(saved) ? saved.filter(value => typeof value === 'string').slice(-99) : [];
+    if (seen.includes(fingerprint)) return;
+    sessionStorage.setItem(eventKey, JSON.stringify([...seen, fingerprint]));
+  } catch { return; }
+  // Local adapter only. Server-confirmed financial events remain authoritative.
+  window.dispatchEvent(new CustomEvent('emerson:conversion', { detail: { event, event_id: crypto.randomUUID(), service, ...(pagePath ? { page_path: pagePath } : {}), ...(offer ? { offer_id: offer } : {}), ...campaign } }));
 }

@@ -32,6 +32,7 @@ const commercialPaths = [
   '/research-communication', '/operations-sports', '/institutional-training', '/educational-resources',
   '/partnership-inquiry', '/sponsorship-inquiry', '/resource-marketplace',
   '/commercial-inquiry', '/newsletter', '/consultation', '/commercial-privacy', '/connect',
+  '/newsletter-confirm', '/newsletter-preferences',
 ];
 const observations = [];
 const failures = [];
@@ -160,7 +161,7 @@ try {
         for (const href of await page.locator('a[href]').evaluateAll(links => links.map(link => link.getAttribute('href')))) {
           if (href.startsWith('/') && !href.startsWith('//')) internalLinks.add(href.split('#')[0].split('?')[0] || '/');
         }
-        if (label === 'desktop') await axe(page);
+        await axe(page);
         if (['/professional-services', '/commercial-inquiry', '/professionals/darin-james'].includes(path)) {
           await page.screenshot({ path: resolve(evidence, `${site.entity}-${label}-${path.split('/').at(-1)}.png`), fullPage: true });
         }
@@ -202,8 +203,8 @@ try {
           assert.equal(await page.locator('.commercial-form button[type="submit"]').isEnabled(), false);
         }
         await visit(page, site.base + '/consultation');
-        assert.equal(await page.getByText('Online scheduling is not available yet.', { exact: true }).count(), 3);
-        assert.equal(await page.getByRole('link', { name: 'Ask about consultation availability' }).count(), 3);
+        assert.equal(await page.getByText('A team member will help arrange a suitable time.', { exact: true }).count(), 5);
+        assert.equal(await page.getByRole('link', { name: 'Request a consultation', exact: true }).count(), 5);
       });
       if (label === 'desktop') await check(`${site.entity} verified social brand destinations`, async () => {
         await visit(page, site.base + '/connect');
@@ -285,6 +286,51 @@ try {
     });
   }
   const first = running[0];
+  await check('Mocked five manual consultation requests preserve time zone without booking', async () => {
+    const context = await contextFor(first.base, { width: 390, height: 844 });
+    try {
+      const page = await context.newPage(); const received = await mockIntake(page);
+      for (const type of ['helena', 'darin', 'partnership', 'training', 'general']) {
+        await visit(page, first.base + `/commercial-inquiry?service=general&consultation=${type}`);
+        await fillInquiry(page);
+        await page.locator('[name="timeZone"]').fill('America/New_York');
+        await page.locator('[name="preferredWindow"]').fill('Synthetic test: Tuesday morning');
+        await assertNoOverflow(page); await axe(page);
+        await page.getByRole('button', { name: 'Request a consultation', exact: true }).click();
+        await page.getByText(/Sandbox test received/).waitFor();
+        assert.equal(received.at(-1).kind, 'consultation');
+        assert.deepEqual(received.at(-1).consultation, { type, timeZone: 'America/New_York', preferredWindow: 'Synthetic test: Tuesday morning' });
+      }
+      return { integration: 'MOCKED; five requests, no calendars or invitations' };
+    } finally { await context.close(); }
+  });
+  await check('Newsletter capability fragments are stripped and require an explicit action', async () => {
+    const context = await contextFor(first.base, { width: 390, height: 844 });
+    try {
+      const page = await context.newPage(); const received = [];
+      await page.route('**/.netlify/functions/commercial-newsletter', async route => {
+        received.push(route.request().postDataJSON());
+        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, status: received.at(-1).action === 'confirm' ? 'confirmed' : 'unsubscribed', sandbox: true }) });
+      });
+      const token = 'x'.repeat(43);
+      await visit(page, first.base + `/newsletter-confirm#token=${token}`);
+      await page.waitForFunction(() => location.hash === '');
+      assert.equal(received.length, 0, 'Opening a confirmation link cannot subscribe');
+      await axe(page); await assertNoOverflow(page);
+      await page.getByRole('button', { name: 'Confirm newsletter request', exact: true }).click();
+      await page.getByText(/Sandbox test only/).waitFor();
+      assert.deepEqual(received[0], { action: 'confirm', token });
+      await visit(page, first.base + `/newsletter-preferences#token=${token}`);
+      await page.waitForFunction(() => location.hash === '');
+      assert.equal(received.length, 1, 'Opening preferences cannot withdraw or change topics');
+      await axe(page); await assertNoOverflow(page);
+      await page.getByRole('button', { name: 'Save my choice', exact: true }).click();
+      await page.getByText(/Newsletter updates are now turned off/).waitFor();
+      assert.deepEqual(received[1], { action: 'unsubscribe', token });
+      assert.equal(await page.evaluate(value => JSON.stringify({ local: { ...localStorage }, session: { ...sessionStorage }, events: window.__commercialEvents }).includes(value), token), false);
+      return { integration: 'MOCKED; capability never stored or measured' };
+    } finally { await context.close(); }
+  });
   await check('Mocked retry preserves input and idempotency; consented UTM excludes PII', async () => {
     const context = await contextFor(first.base);
     try {

@@ -1,3 +1,7 @@
+import registryData from './commercial-offer-registry.json';
+import { getInquiryOffer, validateOfferRegistry } from './commercial-offer-registry.mjs';
+import type { CommercialOfferRegistry, OfferOwnerBrand } from './commercial-offer-registry.mjs';
+
 /** Public commercial content. Contains no customer records, private evidence or secrets. */
 export const commercialServiceIds = [
   'general',
@@ -11,7 +15,33 @@ export const commercialServiceIds = [
 ] as const;
 
 export type CommercialServiceId = typeof commercialServiceIds[number];
-export type CommercialOffer = { name: string; estimate: string; scope: string };
+const importedRegistry = registryData as CommercialOfferRegistry;
+if (!validateOfferRegistry(importedRegistry).valid || importedRegistry.offers.some(offer => ['hold', 'draft'].includes(offer.status) || !offer.publication.previewApproved)) {
+  throw new Error('Commercial offer projection is not approved for preview.');
+}
+/** Only a reviewed projection belongs here; original registries remain outside public source. */
+export const commercialOfferRegistry = importedRegistry;
+
+export function registeredCommercialOffers({ ownerBrand, serviceId, flagship = false }: { ownerBrand?: OfferOwnerBrand; serviceId?: CommercialServiceId; flagship?: boolean } = {}) {
+  return commercialOfferRegistry.offers.filter(offer => (!ownerBrand || offer.ownerBrand === ownerBrand) && (!serviceId || offer.serviceId === serviceId) && (!flagship || offer.flagship));
+}
+
+export function commercialOfferInquiryHref(offerId: string) {
+  const offer = getInquiryOffer(commercialOfferRegistry, offerId, { preview: true });
+  return offer ? `/commercial-inquiry?service=${encodeURIComponent(offer.serviceId)}&offer=${encodeURIComponent(offer.id)}` : null;
+}
+
+/** Source handoff categories; no unsupplied offer identifier, price or legal entity is inferred. */
+export const enterpriseServicePathways: { title: string; summary: string; service: CommercialServiceId }[] = [
+  { title: 'Partnership discovery', summary: 'Clarify shared goals, the people involved and the responsibilities each organization can take on.', service: 'partnership' },
+  { title: 'Project scoping', summary: 'Define the problem, outputs, limits and delivery responsibilities before commissioning work.', service: 'general' },
+  { title: 'Cross-brand professional support', summary: 'Coordinate complementary research, communication and operations work through one agreed project scope.', service: 'general' },
+  { title: 'Corporate sponsorship', summary: 'Discuss a defined educational initiative with transparent recognition, costs and fulfillment obligations.', service: 'sponsorship' },
+  { title: 'Enterprise coordination', summary: 'Bring project owners, milestones and handoffs into a shared plan while retaining each provider’s responsibilities.', service: 'general' },
+  { title: 'Resource licensing', summary: 'Discuss intended audiences and permitted uses for original materials. Rights and accessible formats require review before licensing.', service: 'digital-resources' },
+  { title: 'Professional referrals', summary: 'Explore relevant introductions with permission and clear disclosures, without sharing private participant information.', service: 'partnership' },
+];
+
 export type CommercialService = {
   id: CommercialServiceId;
   path: string;
@@ -23,7 +53,6 @@ export type CommercialService = {
   outcomes: string[];
   scope: string[];
   boundary: string;
-  offers: CommercialOffer[];
 };
 
 export const commercialServices: CommercialService[] = [
@@ -38,13 +67,6 @@ export const commercialServices: CommercialService[] = [
     outcomes: ['A clearer research question and source plan', 'Readable professional documents with an identified audience', 'Educational material with a defined learning purpose'],
     scope: ['Research planning, literature and public-source synthesis', 'Professional writing, document review and editorial feedback', 'Nonprofit communications and educational curriculum development'],
     boundary: 'Work is scoped around lawful, ethical research and professional communication. Academic ghostwriting, completing assessed student work and regulated legal advice are excluded. Research support does not guarantee publication, funding or a particular finding.',
-    offers: [
-      { name: 'Professional document review', estimate: '$49', scope: 'Review focus, document length and the feedback format are agreed in the proposal.' },
-      { name: 'Research starter package', estimate: '$125', scope: 'A proposed research question, source plan and boundaries for a defined topic.' },
-      { name: 'Professional research brief', estimate: '$250', scope: 'A proposed brief using agreed public sources, length and citation requirements.' },
-      { name: 'Curriculum development', estimate: 'From $350', scope: 'Learning objectives, audience, format and permitted uses are agreed before development.' },
-      { name: 'Monthly research support', estimate: '$500', scope: 'A defined monthly allocation of work; hours, outputs and review points require agreement.' },
-    ],
   },
   {
     id: 'operations-sports',
@@ -57,13 +79,6 @@ export const commercialServices: CommercialService[] = [
     outcomes: ['Clear ownership and communication routines', 'Usable onboarding and coordination documents', 'An agreed way to track priorities and outstanding work'],
     scope: ['Operations review and administrative workflow organization', 'Team onboarding, task coordination and communication routines', 'Sports-program administration, event coordination and sponsorship prospect research'],
     boundary: 'Services focus on administration and coordination. They do not include athlete representation, licensed sports-agent services, medical or legal advice, recruitment guarantees or a promise of sponsorship. The client retains organizational and safeguarding decisions.',
-    offers: [
-      { name: 'Operations review', estimate: '$49', scope: 'Review a defined workflow and discuss practical organizational priorities.' },
-      { name: 'Team organization starter kit', estimate: '$125', scope: 'Agree the team size and required onboarding, ownership or communication templates.' },
-      { name: 'Sports administration starter package', estimate: '$199', scope: 'Scope administrative resources around a named program and its coordination needs.' },
-      { name: 'Monthly operations support', estimate: '$300', scope: 'Agree monthly hours, responsibilities, access limits and review points in writing.' },
-      { name: 'Program management support', estimate: '$600', scope: 'Define a specific program, coordination responsibilities and delivery period.' },
-    ],
   },
   {
     id: 'institutional-training',
@@ -76,13 +91,6 @@ export const commercialServices: CommercialService[] = [
     outcomes: ['Learning objectives connected to the group’s needs', 'Practical activities and participant resources', 'An agreed way to review participation and learning'],
     scope: ['Professional communication and workplace readiness', 'Team coordination, leadership and practical administrative skills', 'Research literacy, curriculum development and customized learning resources'],
     boundary: 'Learning is educational and non-accredited unless a specific credential is separately verified. Training does not guarantee employment, placement or professional licensure. Accessibility needs, delivery format, capacity and use rights are agreed before confirmation.',
-    offers: [
-      { name: 'Private group workshop', estimate: '$250', scope: 'One proposed workshop; topic, duration, group size and materials are confirmed in the proposal.' },
-      { name: 'Three-workshop series', estimate: '$750', scope: 'A proposed sequence of three workshops with agreed learning objectives.' },
-      { name: 'Six-workshop institutional pilot', estimate: '$1,500', scope: 'A proposed six-session pilot with a defined audience and review approach.' },
-      { name: 'Customized training', estimate: 'From $500', scope: 'Scope development, facilitation and participant resources for your organization.' },
-      { name: 'Original curriculum licensing', estimate: 'From $299', scope: 'Subject to a reviewed curriculum, an agreed license and confirmed permitted uses.' },
-    ],
   },
   {
     id: 'educational-resources',
@@ -95,7 +103,6 @@ export const commercialServices: CommercialService[] = [
     outcomes: ['A clearer picture of records and questions to organize', 'Practical financial-literacy and entrepreneurship learning', 'An agreed administrative task with clear boundaries'],
     scope: ['Budgeting and household financial organization education', 'Entrepreneurship and small-business administrative resources', 'Financial-literacy workshops and appropriately scoped administrative support'],
     boundary: 'Resources provide general education, not individualized investment, legal, tax or financial advice. Any regulated service requires separate verification of qualifications, jurisdiction and scope. Do not send tax returns, account numbers, identity documents or other sensitive records through a general inquiry.',
-    offers: [],
   },
 ];
 

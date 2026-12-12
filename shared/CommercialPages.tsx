@@ -5,10 +5,14 @@ import { leadershipProfiles } from './LeadershipData';
 import { portraitMedia } from './public-media';
 import {
   commercialInquiryHref,
+  commercialOfferInquiryHref,
   commercialServices,
+  enterpriseServicePathways,
+  registeredCommercialOffers,
   resourceCategories,
 } from './commercial-catalog';
 import type { CommercialService, CommercialServiceId } from './commercial-catalog';
+import type { OfferOwnerBrand } from './commercial-offer-registry.mjs';
 
 function InquiryLink({ service, label = 'Discuss your project' }: { service: CommercialServiceId; label?: string }) {
   return <a className="modern-button" href={commercialInquiryHref(service)} data-commercial-cta={service}>{label}</a>;
@@ -30,12 +34,30 @@ function EngagementProcess() {
   </Section>;
 }
 
-function OfferEstimates({ service }: { service: CommercialService }) {
-  if (!service.offers.length) return null;
-  return <Section tone="mist" eyebrow="Initial planning" title="Offer-development estimates" description="These USD amounts are estimates for developing and testing the offers. They are not confirmed prices or purchasable packages. Final scope, capacity, timing, revisions and terms must be agreed before an engagement.">
-    <CardGrid>{service.offers.map(offer => <Card key={offer.name} title={offer.name}>
-      <p><strong>{offer.estimate}</strong> · planning estimate</p><p>{offer.scope}</p>
-    </Card>)}</CardGrid>
+/** Records arrive only through the approved projection; no checkout or card-data controls. */
+function RegisteredOfferCollection({ ownerBrand, serviceId, flagship = false }: { ownerBrand?: OfferOwnerBrand; serviceId?: CommercialServiceId; flagship?: boolean }) {
+  const offers = registeredCommercialOffers({ ownerBrand, serviceId, flagship });
+  if (!offers.length) return null;
+  return <Section eyebrow="Professional packages" title={flagship ? 'Focused ways to begin.' : 'A defined scope for your inquiry.'} description="These packages are available for discussion. A written proposal confirms availability, delivery responsibilities, the contracting entity and final terms. An inquiry does not create a purchase or reserve a date.">
+    <CardGrid>{offers.map(offer => {
+      const href = commercialOfferInquiryHref(offer.id);
+      return <Card key={offer.id} title={offer.title}>
+        <p>{offer.summary}</p><p><strong>{offer.price.sourceText}</strong> · subject to agreed scope</p>
+        <ul>{offer.scope.map(scope => <li key={scope}>{scope}</li>)}</ul>
+        {offer.turnaround && <p><strong>Proposed delivery:</strong> {offer.turnaround}</p>}
+        <details><summary>Scope limitations</summary><ul>{offer.exclusions.map(exclusion => <li key={exclusion}>{exclusion}</li>)}</ul></details>
+        {offer.bundleComponents.length > 0 && <p>One coordinated package with separately assigned delivery responsibilities. Component work is included in the agreed package, not additional purchases.</p>}
+        {href && <a className="modern-inline-link" href={href} data-commercial-cta={offer.serviceId} data-offer-id={offer.id}>Discuss this package</a>}
+      </Card>;
+    })}</CardGrid>
+  </Section>;
+}
+
+/** Reused by the directory, partnership pages and the existing Project Studio. */
+export function EnterpriseServicePlanning({ showStudioLink = true }: { showStudioLink?: boolean }) {
+  return <Section eyebrow="The Emerson Empire" title="Plan work across people and organizations." description="Begin with the outcome, the people responsible and the boundaries of the project. Technical delivery and resource licensing require appropriate capacity, rights and safeguards before confirmation.">
+    <CardGrid>{enterpriseServicePathways.map(pathway => <Card key={pathway.title} title={pathway.title}><p>{pathway.summary}</p><a className="modern-inline-link" href={commercialInquiryHref(pathway.service)} data-commercial-cta={pathway.service}>Discuss the scope</a></Card>)}</CardGrid>
+    <div className="modern-prose"><p>Joint work uses one customer agreement for the agreed package. Internal delivery assignments and financial allocations do not create additional customer charges. Each proposal identifies the contracting entity; brand names alone do not establish legal ownership or tax treatment.</p>{showStudioLink && <a className="modern-inline-link" href="https://theemerson.netlify.app/project-studio">Explore the existing Empire Project Studio and project brief</a>}</div>
   </Section>;
 }
 
@@ -57,6 +79,8 @@ function ServicesDirectory() {
         <Card title="Institutional collaboration" href="/partnership-inquiry" label="Discuss a partnership"><p>Connect organizational priorities with educational opportunities, shared resources and a clearly agreed contribution.</p></Card>
       </CardGrid>
     </Section>
+    <RegisteredOfferCollection flagship />
+    <EnterpriseServicePlanning />
     <EngagementProcess />
     <Section eyebrow="Learning and opportunity" title="Existing programs remain available through their own pathways.">
       <div className="modern-prose"><p>Individual classes, educational resources, fee-waiver information and internship applications keep their existing requirements and registration routes. A commercial inquiry does not enroll anyone in a program.</p><div className="modern-actions"><a className="modern-button-secondary" href="/classes">Classes and registration</a><a className="modern-button-secondary" href="/resources">Explore existing resources</a><a className="modern-inline-link" href="/services-pricing">Existing services and pricing catalog</a><a className="modern-inline-link" href="/resource-marketplace">Digital resource development</a><a className="modern-inline-link" href="/newsletter">Request resource updates</a></div></div>
@@ -84,11 +108,11 @@ function ServiceLanding({ service }: { service: CommercialService }) {
       <Card title="Classes and workshops" href="/classes" label="View classes and registration"><p>Review the current class schedule, fees and fee-waiver information through the existing registration pathway.</p></Card>
       <Card title="Original resource development" href="/resource-marketplace" label="Explore planned resource categories"><p>Workbooks and templates require content, accessibility and rights review before they can be offered for download or purchase.</p></Card>
     </CardGrid></Section>}
-    <OfferEstimates service={service} />
+    <RegisteredOfferCollection serviceId={service.id} />
     <EngagementProcess />
     <Faq items={[
       { question: 'What should I include in an initial inquiry?', answer: <p>Share your organization or project, the audience, a brief description of the need and a preferred timeframe. Please leave out confidential documents, account details, student records and personal identifiers. Any necessary document exchange is arranged separately after the scope is agreed.</p> },
-      { question: 'Does an inquiry reserve a date or confirm a price?', answer: <p>No. Availability, delivery schedule, price, included revisions and any cancellation terms must be confirmed in a written proposal. The planning estimates on this site are not a checkout or a commitment to deliver.</p> },
+      { question: 'Does an inquiry reserve a date or confirm a price?', answer: <p>No. Availability, delivery schedule, price, included revisions and any cancellation terms must be confirmed in a written proposal. An inquiry is not a purchase or a commitment to deliver.</p> },
       { question: 'What are the service boundaries?', answer: <p>{service.boundary}</p> },
       ...(service.id === 'institutional-training' ? [{ question: 'Does commercial training change free classes or the internship program?', answer: <p>No. Existing classes, fee-waiver processes and program eligibility remain separate. The Global Internship Program has no participation fee. Commercial training does not create an accredited qualification or guarantee employment.</p> }] : []),
     ]} />
@@ -131,6 +155,7 @@ function ProfessionalPortfolio({ entity, person }: { entity: PublicEntity; perso
       </CardGrid> : <div className="modern-prose"><p>Darin’s public company record describes management responsibilities and coordination across the Emerson companies. These responsibilities are presented as role context, without claims of unverified client results.</p><ul>{profile.responsibilities.map(item => <li key={item}>{item}</li>)}</ul><p>Academic work and future demonstration templates must be labeled as coursework or examples. Client case studies and downloadable samples will be added only after review and permission.</p></div>}
     </Section>
     {profile.professionalLinks.length > 0 && <Section eyebrow="Public professional profiles" title="Follow the work to its source."><ul>{profile.professionalLinks.map(link => <li key={link.href}><a href={link.href}>{link.label}</a></li>)}</ul></Section>}
+    <RegisteredOfferCollection ownerBrand={isHelena ? 'HELENA' : 'DARIN'} flagship />
     <InquiryPanel title={isHelena ? 'A research, writing or educational project?' : 'A team or program that needs clearer coordination?'}><p>{isHelena ? 'Share the audience, the question and the kind of support you are considering.' : 'Share how the work is organized today and the responsibility you would like help clarifying.'}</p><InquiryLink service={serviceId} label="Start a professional inquiry" /></InquiryPanel>
     <ServiceLinks />
   </>;
@@ -154,6 +179,8 @@ function CollaborationPage({ sponsorship }: { sponsorship: boolean }) {
       ]).map(item => <Card key={item.title} title={item.title}><p>{item.text}</p></Card>)}</CardGrid>
     </Section>
     <Section tone="mist" eyebrow="A useful first conversation" title="Tell us the purpose, audience and proposed contribution."><div className="modern-prose"><ul><li>Your organization and the initiative you want to discuss.</li><li>The audience, goals, timing and intended contribution.</li><li>Any expectations about use of names, logos, content or recognition.</li><li>The person responsible for reviewing a written proposal.</li></ul><p>A proposal must define responsibilities, permissions, any financial terms and how results will be assessed. No existing partnership, charitable status, tax deductibility, audience reach or endorsement is implied by these pages.</p></div></Section>
+    <RegisteredOfferCollection serviceId={service} />
+    {!sponsorship && <EnterpriseServicePlanning />}
     <Faq items={[
       { question: 'Is a sponsorship package already available to purchase?', answer: <p>No. This page opens a conversation. Contribution, benefits, recognition, payment and cancellation terms require a reviewed agreement; no payment is collected here.</p> },
       { question: 'Can an organization’s name or logo appear immediately?', answer: <p>No. Public recognition or use of a name, logo or testimonial requires permission and agreement about the wording and placement.</p> },
